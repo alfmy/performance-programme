@@ -34,3 +34,11 @@ test('rules: 5 is within agreed ceiling, 6 holds; worsening and uncertain hold',
  assert.equal(p.evaluate('2026-12-22',{pain:3,change:'same',red:'no'}),'go');
  assert.equal(p.evaluate('2026-12-29',good),'incomplete');
 });
+test('adaptive reasons are explicit and urgent signs take precedence',()=>{
+ const date='2026-12-25';
+ assert.deepEqual(p.assess(date,{...good,pain:6}),{decision:'hold',reason:'pain-ceiling'});
+ assert.deepEqual(p.assess(date,{...good,change:'worse'}),{decision:'hold',reason:'symptom-change'});
+ assert.deepEqual(p.assess(date,{...good,recovery:'no'}),{decision:'hold',reason:'recovery'});
+ assert.deepEqual(p.assess(date,{red:'yes'}),{decision:'urgent',reason:'urgent-symptoms'});
+ assert.equal(p.assess('2026-12-26',good).reason,'unassigned');
+});
