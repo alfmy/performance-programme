@@ -37,3 +37,24 @@ test('urgent hold remains visible when returning to Today, without exercise dose
  assert.doesNotMatch(day.root.innerHTML,/Start check-in/);
  assert.doesNotMatch(day.root.innerHTML,/3 × 15/);
 });
+test('during a set an elevated pain score shows only the stop decision or mistaken-input correction',()=>{
+ const day=app('2026-12-25');
+ day.run("startSession();session.pain=6;render()");
+ assert.match(day.root.innerHTML,/Pain 6\/10 is above your 5\/10 limit/);
+ assert.match(day.root.innerHTML,/Stop session/);
+ assert.doesNotMatch(day.root.innerHTML,/data-action="log"/);
+ assert.doesNotMatch(day.root.innerHTML,/Set 1 of 3/);
+ day.run("showHold(false,'pain-ceiling')");
+ assert.match(day.root.innerHTML,/exceeds your agreed 5\/10 limit/);
+});
+test('initial skeleton has accessible status and is not retained after rendering',()=>{
+ const fs=require('node:fs');
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ const css=fs.readFileSync(require.resolve('../assets/player.css'),'utf8');
+ assert.match(html,/aria-busy="true"/);
+ assert.match(html,/role="status" aria-label="Loading your programme"/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+ const day=app('2026-12-21');
+ assert.doesNotMatch(day.root.innerHTML,/skeleton/);
+ assert.match(day.root.innerHTML,/Rest/);
+});
