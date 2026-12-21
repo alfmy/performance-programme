@@ -25,11 +25,12 @@ day('team','Home training 1 + calf raises','Your own calf raises replace the tea
 day('run','Home training','No individual calf work today.','2026-12-29','2026-12-31');
 day('club','Team day','No individual calf work. Follow staff instructions.','2027-01-02','2027-01-03','2027-01-04','2027-01-08','2027-01-09','2027-01-12','2027-01-13','2027-01-16','2027-01-20','2027-01-22','2027-01-23','2027-01-28','2027-01-29');
 day('match','Match day','No individual calf work.','2027-01-05','2027-01-10','2027-01-14','2027-01-17','2027-01-24','2027-01-30');
-const MOBILITY=['Mobility and injury prevention','Winter programme, page 4 · skip mobility drill 2 (deep crouch)'];
-const RUN=[['Before you run','Only if your heel settled by the morning after your last session. If not, message staff'],MOBILITY,['Run 4 × 1 km','4:30 per km (goalkeepers 5:00) · walk 2 min between · soft surface if possible'],['Record it','Strava']];
+// The public link integrates the existing club plan without reproducing
+// separate staff-issued team exercise doses or unapproved changes.
 const home={
- '2026-12-28':[MOBILITY,['Bike 2 × 15 min','Level 3–4, 90 RPM · 2 min rest'],['Hex bar squat','3 × 6 · 70% · heels on a wedge'],['Hip thrust','3 × 6 · 70%'],['DB lateral squat','3 × 6 each side · 70% · heels on a wedge'],['Team calf raises','Skip: your calf raises above replace them'],['Nordic curl','2 × 4'],['Pistol squat','2 × 6 each side · heel on a wedge, stop if the heel hurts'],['Copenhagen eccentric','2 × 8 each side'],['Record it','Strava']],
- '2026-12-29':RUN,'2026-12-31':RUN
+ '2026-12-28':[['Team winter programme','Complete your separate club-issued home session as agreed.'],['Team calf raises','Skip: your individual calf raises replace the team calf raises. Do them once only.']],
+ '2026-12-29':[['Team winter programme','Follow the club-issued session as agreed with staff. No extra individual Achilles loading.']],
+ '2026-12-31':[['Team winter programme','Follow the club-issued session as agreed with staff. No extra individual Achilles loading.']]
 };
 // Proposed later sessions remain visible to staff in this data model, never executable
 // by the player until the clinician explicitly approves their date and prescription.
@@ -48,21 +49,26 @@ const BLOCKS={hsr:['standing','seated'],hsr12:['standing12','seated12'],hsr10:['
 for(const [n,sets,reps] of [['12',3,12],['10',3,10],['8',4,8]])for(const k of ['standing','seated'])exercises[k+n]={...exercises[k],sets,reps};
 const idsFor=d=>APPROVED_DATES.includes(d)?proposedIdsFor(d):[];
 const isAssigned=d=>idsFor(d).length>0;
-function evaluate(d,c){
+// Deterministic clinical decision, with a specific player-facing reason.
+function assess(d,c){
  const older=dates.some(x=>x<d&&isAssigned(x));
- if(!isAssigned(d)||!Number.isInteger(c.pain)||c.pain<0||c.pain>10||
- !['same','worse','unsure'].includes(c.change)||!['no','yes'].includes(c.red)||
- (older&&!['yes','no','unsure','missed'].includes(c.recovery)))return 'incomplete';
- if(c.red==='yes')return 'urgent';
- if(c.pain>PAIN_CEILING||c.change!=='same'||(older&&!['yes','missed'].includes(c.recovery)))return 'hold';
- return 'go';
+ if(!isAssigned(d))return {decision:'incomplete',reason:'unassigned'};
+ if(c.red==='yes')return {decision:'urgent',reason:'urgent-symptoms'};
+ if(!Number.isInteger(c.pain)||c.pain<0||c.pain>10||
+ !['same','worse','unsure'].includes(c.change)||c.red!=='no'||
+ (older&&!['yes','no','unsure','missed'].includes(c.recovery)))return {decision:'incomplete',reason:'missing-inputs'};
+ if(c.pain>PAIN_CEILING)return {decision:'hold',reason:'pain-ceiling'};
+ if(c.change!=='same')return {decision:'hold',reason:'symptom-change'};
+ if(older&&!['yes','missed'].includes(c.recovery))return {decision:'hold',reason:'recovery'};
+ return {decision:'go',reason:'within-agreed-response'};
 }
+function evaluate(d,c){return assess(d,c).decision;}
 
 for(const x of Object.values(exercises))Object.freeze(x);
 for(const value of Object.values(plan))Object.freeze(value);
 for(const value of Object.values(BLOCKS))Object.freeze(value);
 const api=Object.freeze({PAIN_CEILING,start,end,dateNow,dates:Object.freeze(dates),fmt,md,home:Object.freeze(home),
-schedule,proposedSchedule,proposedIdsFor,exercises:Object.freeze(exercises),idsFor,isAssigned,evaluate,APPROVED_DATES,MATCHES:Object.freeze(MATCHES)});
+schedule,proposedSchedule,proposedIdsFor,exercises:Object.freeze(exercises),idsFor,isAssigned,assess,evaluate,APPROVED_DATES,MATCHES:Object.freeze(MATCHES)});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else globalThis.Programme=api;
 })();
