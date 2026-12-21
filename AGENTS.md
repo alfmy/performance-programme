@@ -18,3 +18,6 @@ Use assets/programme.js as the pure data and decision layer; assets/player.js re
     node scripts/test-offline.mjs
 
 Test browser and home-screen offline behavior before release. Never assume simulated cache tests prove iOS behavior.
+
+## Evidence and staff preview
+`staff/templates.js` holds versioned generic template drafts and a linked evidence registry. Identify the study population and limitations separately from local prescription settings. Do not claim a clinical template has been signed off merely because its references were checked. `staff/` is a read-only and unauthenticated development preview only; never publish it as an actual private staff workspace. Exclude it from player-only release bundles and offline caches. No player or confidential staff information.
