@@ -20,3 +20,6 @@ fieldset{min-width:0;border:0;padding:0;margin:0 0 17px}legend{font-weight:650;f
 .rule{font-weight:650;font-size:.95rem;margin:0}
 .how{border-bottom:1px solid var(--line);margin-bottom:10px}.how summary{display:flex;align-items:center;gap:12px;min-height:72px;cursor:pointer;list-style:none}.how summary::-webkit-details-marker{display:none}.how .thumb{flex:0 0 56px}.how .thumb .npc{margin:0;border-radius:10px}.how .howname{flex:1}.how .howname b{display:block}.how .howname small{color:var(--brand2);font-weight:650}.how .chevron{color:var(--muted);font-size:1.5rem}.how[open] .chevron{transform:rotate(90deg)}
 .dose{margin:0 0 12px;line-height:1.6}.dose b{font-size:1.25rem}
+.timer.big{font-size:4rem}.fewer{margin:8px 0 14px}.fewer summary{min-height:44px;display:flex;align-items:center;color:var(--brand2);font-weight:650;cursor:pointer}.stoplink{display:block;width:100%;text-align:center;min-height:48px;margin-top:8px}
+.item{padding:9px 0;border-bottom:1px solid var(--line)}.item b{display:block;font-size:.95rem}.item span{display:block;color:var(--muted);font-size:.88rem}
+.row .badge{white-space:nowrap}
