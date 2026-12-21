@@ -1,8 +1,8 @@
 /* Generated from the current public, static programme. No athlete inputs are cached. */
-const RELEASE = '2332f3d49e140a03';
+const RELEASE = 'cc6f955fb20fef15';
 const CACHE_PREFIX = 'performance-player-shell-';
 const CACHE = CACHE_PREFIX + RELEASE;
-const PATHS = ["assets/apple-touch-icon.png","assets/icon-192.png","assets/icon-512.png","assets/icon-maskable-512.png","assets/npc.png","assets/offline.js","assets/performance.css","assets/player.css","assets/player.js","index.html","manifest.json"];
+const PATHS = ["assets/apple-touch-icon.png","assets/icon-192.png","assets/icon-512.png","assets/icon-maskable-512.png","assets/npc.png","assets/offline.js","assets/performance.css","assets/player.css","assets/player.js","assets/programme.js","index.html","manifest.json"];
 const urls = PATHS.map(p => new URL(p, self.registration.scope).href);
 const entry = new URL('index.html', self.registration.scope).href;
 const root = new URL(self.registration.scope).pathname;
@@ -62,7 +62,7 @@ self.addEventListener('message', event => {
         // Recover an evicted cache online only when the server still serves this release.
         if (!ready && event.data.repair) {
           const response = await fetch(new URL('sw.js', self.registration.scope), {cache:'no-store'});
-          if (response.ok && (await response.text()).includes("const RELEASE = '"+RELEASE+"';")) {
+          if (response.ok && (await response.text()).includes("const RELEASE = '__RELEASE__';")) {
             await precache();
             ready = await complete();
           }
@@ -72,3 +72,4 @@ self.addEventListener('message', event => {
     })());
   }
 });
+
