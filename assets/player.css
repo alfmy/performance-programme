@@ -23,3 +23,15 @@ fieldset{min-width:0;border:0;padding:0;margin:0 0 17px}legend{font-weight:650;f
 .timer.big{font-size:4rem}.fewer{margin:8px 0 14px}.fewer summary{min-height:44px;display:flex;align-items:center;color:var(--brand2);font-weight:650;cursor:pointer}.stoplink{display:block;width:100%;text-align:center;min-height:48px;margin-top:8px}
 .item{padding:9px 0;border-bottom:1px solid var(--line)}.item b{display:block;font-size:.95rem}.item span{display:block;color:var(--muted);font-size:.88rem}
 .row .badge{white-space:nowrap}
+
+/* Real initial loading state. Removed by the first render, never artificially delayed. */
+.loading-state .skeleton{display:grid;gap:12px;padding:4px 0}
+.skeleton-line,.skeleton-action{border-radius:8px;background:var(--hover);position:relative;overflow:hidden}
+.skeleton-line{height:16px;width:86%}.skeleton-line.short{width:44%;height:13px}.skeleton-line.title{width:65%;height:27px}.skeleton-action{height:50px;width:100%;margin-top:5px;border-radius:15px}
+.skeleton-line:after,.skeleton-action:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--card),transparent);opacity:.5;animation:skeleton-sweep 1.4s infinite linear}
+@keyframes skeleton-sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.skeleton-line:after,.skeleton-action:after{animation:none;opacity:0}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.options{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}.options button{min-height:44px}
+.row{flex-wrap:wrap}.row .badge{white-space:normal}.subtle-link{min-height:44px}
+.how summary:focus-visible,.fewer summary:focus-visible{outline:3px solid #e0b000;outline-offset:3px}
