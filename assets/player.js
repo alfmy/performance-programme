@@ -1,48 +1,8 @@
 'use strict';
 // No storage, identifiers, analytics, network requests or automatic staff notifications.
 // Patient-entered responses only exist in the open page's memory.
-const PAIN_CEILING=5;
-const start='2026-12-21', end='2027-01-31', dateNow=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const offset=(d,n)=>{let x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
-const fmt=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{...o,timeZone:'UTC'});
-const dates=Array.from({length:42},(_,i)=>offset(start,i));
-// Match days drive the MD label. Heavy calf work sits no later than MD-3.
-const MATCHES=['2026-12-20','2027-01-05','2027-01-10','2027-01-14','2027-01-17','2027-01-24','2027-01-30'];
-const dayGap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
-function md(d){
- if(MATCHES.includes(d))return 'MD';
- const prev=MATCHES.filter(m=>m<d).pop(),next=MATCHES.find(m=>m>d),since=prev?dayGap(prev,d):99,to=next?dayGap(d,next):99;
- // One label a day: the day after a match, then the countdown to the next one.
- return since===1?'MD+1':to<=4?'MD-'+to:since===2?'MD+2':to===5?'MD-5':'';
-}
-const plan={};
-function day(type,title,note,...list){list.forEach(d=>plan[d]=[type,title,note])}
-day('rest','Rest','No individual Achilles work today.','2026-12-21','2026-12-23','2026-12-24','2026-12-26','2026-12-27','2026-12-30','2027-01-06','2027-01-15','2027-01-18','2027-01-25','2027-01-26');
-day('hsr','Calf strength','Standing and seated calf raises.','2026-12-22','2026-12-25');
-day('hsr12','Calf strength','Standing and seated calf raises.','2027-01-01','2027-01-07','2027-01-11');
-day('hsr10','Calf strength','Standing and seated calf raises.','2027-01-19','2027-01-21');
-day('hsr8','Calf strength','Standing and seated calf raises.','2027-01-27');
-day('team','Home training 1 + calf raises','Your own calf raises replace the team calf raises today.','2026-12-28');
-day('run','Home training','No individual calf work today.','2026-12-29','2026-12-31');
-day('club','Team day','No individual calf work. Follow staff instructions.','2027-01-02','2027-01-03','2027-01-04','2027-01-08','2027-01-09','2027-01-12','2027-01-13','2027-01-16','2027-01-20','2027-01-22','2027-01-23','2027-01-28','2027-01-29');
-day('match','Match day','No individual calf work.','2027-01-05','2027-01-10','2027-01-14','2027-01-17','2027-01-24','2027-01-30');
-const MOBILITY=['Mobility and injury prevention','Winter programme, page 4 · skip mobility drill 2 (deep crouch)'];
-const RUN=[['Before you run','Only if your heel settled by the morning after your last session. If not, message staff'],MOBILITY,['Run 4 × 1 km','4:30 per km (goalkeepers 5:00) · walk 2 min between · soft surface if possible'],['Record it','Strava']];
-const home={
- '2026-12-28':[MOBILITY,['Bike 2 × 15 min','Level 3–4, 90 RPM · 2 min rest'],['Hex bar squat','3 × 6 · 70% · heels on a wedge'],['Hip thrust','3 × 6 · 70%'],['DB lateral squat','3 × 6 each side · 70% · heels on a wedge'],['Team calf raises','Skip: your calf raises above replace them'],['Nordic curl','2 × 4'],['Pistol squat','2 × 6 each side · heel on a wedge, stop if the heel hurts'],['Copenhagen eccentric','2 × 8 each side'],['Record it','Strava']],
- '2026-12-29':RUN,'2026-12-31':RUN
-};
+const {PAIN_CEILING,dateNow,dates,fmt,md,home,schedule,exercises,idsFor,isAssigned,evaluate}=globalThis.Programme;
 function homeCard(d){return home[d]?card('<h3>Team home session</h3>'+home[d].map(([a,b])=>'<div class="item"><b>'+a+'</b><span>'+b+'</span></div>').join('')+(home[d].some(([a])=>a==='Hex bar squat')?'<p class="small">Tempo for strength: 3 sec down, 1 sec up. Rest 90 sec.</p>':'')):''}
-const schedule=d=>plan[d]||['pending','Awaiting schedule','Staff will confirm your next dates. No additional Achilles session is assigned.'];
-const exercises={
- standing:{name:'Standing calf raise',sets:3,reps:15,intensity:'Effort 7–8/10',tempo:'3 sec up · 3 sec down',rest:150,art:'standing',cue:'Stand on a flat floor. Rise smoothly, as high as staff have agreed. Lower your heels to the floor, no lower.'},
- seated:{name:'Seated calf raise',sets:3,reps:15,intensity:'Effort 7–8/10',tempo:'3 sec up · 3 sec down',rest:150,art:'seated',cue:'Feet on a flat support, knees bent. Raise your heels smoothly. Lower them level with your toes, no lower.'},
- squad:{name:'DB calf raises',sets:3,reps:6,intensity:'70% · club-agreed load',tempo:'3 sec down · 1 sec up',rest:90,art:'standing',cue:'Complete the club calf raises once only, on a flat surface. Use the load and range agreed by staff.'}
-};
-const BLOCKS={hsr:['standing','seated'],hsr12:['standing12','seated12'],hsr10:['standing10','seated10'],hsr8:['standing8','seated8'],team:['standing','seated']};
-for(const [n,sets,reps] of [['12',3,12],['10',3,10],['8',4,8]])for(const k of ['standing','seated'])exercises[k+n]={...exercises[k],sets,reps};
-const idsFor=d=>BLOCKS[schedule(d)[0]]||[];
-const isAssigned=d=>idsFor(d).length>0;
 const escape=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 let page='today',selected=dateNow(),check={},session=null,screen='day',timer=null,remaining=0,restEnds=0,records={};
 const app=document.getElementById('app');
@@ -64,8 +24,8 @@ function planCard(ids){const list=ids.map(id=>exercises[id]),same=list.every(x=>
 function dayView(){const d=selected,[k,t,n]=schedule(d),r=record(d);let s='';
  const back=current()?'':'<button class="subtle-link" data-nav="today">‹ Back to today</button>';
  if(!dates.includes(d))return card(back+'<h2>No scheduled programme</h2><p>Ask staff for your next programme dates.</p>');
- s+=card(back+'<div class="row"><span class="eyebrow">'+fmt(d,{weekday:'long',day:'numeric',month:'long'})+(md(d)?' · '+md(d):'')+'</span><span class="badge '+(r?.status==='done'?'good':isAssigned(d)?'':'neutral')+'">'+(isAssigned(d)&&d>now()?'Preview':status(d))+'</span></div><h2>'+t+'</h2>'+(isAssigned(d)?'<p class="rule">Stop and contact staff if pain goes above '+PAIN_CEILING+'/10 or symptoms worsen.</p>'+(k==='team'?'<p class="small">'+n+'</p>':''):'<p>'+n+'</p>')+ (isAssigned(d)&&current()&&!r?'<button class="primary" data-action="check">Start check-in</button>':isAssigned(d)&&current()&&r?.status==='started'?'<button class="primary" data-action="resume">Continue session</button>':isAssigned(d)&&r?.status==='done'?'<div class="success">Session completed in this open page. Let staff know your response.</div>'+undoButton():r?.status==='held'?'<div class="stop"><b>Session paused</b><p>Do not continue your individual loading. Contact staff.</p></div>':''));
- if(isAssigned(d))s+=planCard(idsFor(d));
+ s+=card(back+'<div class="row"><span class="eyebrow">'+fmt(d,{weekday:'long',day:'numeric',month:'long'})+(md(d)?' · '+md(d):'')+'</span><span class="badge '+(r?.status==='done'?'good':isAssigned(d)?'':'neutral')+'">'+(isAssigned(d)&&d>now()?'Preview':status(d))+'</span></div><h2>'+t+'</h2>'+(isAssigned(d)?'<p class="rule">Stop and contact staff if pain goes above '+PAIN_CEILING+'/10 or symptoms worsen.</p>'+(k==='team'?'<p class="small">'+n+'</p>':''):'<p>'+n+'</p>')+ (isAssigned(d)&&current()&&!r?'<button class="primary" data-action="check">Start check-in</button>':isAssigned(d)&&current()&&r?.status==='started'?'<button class="primary" data-action="resume">Continue session</button>':isAssigned(d)&&r?.status==='done'?'<div class="success">Session completed in this open page. Let staff know your response.</div>'+undoButton():r?.status==='held'?'<div class="stop"><b>'+(r.urgent?'Stop and seek prompt assessment':'Session paused')+'</b><p>'+(r.urgent?'Do not continue loading. Seek prompt medical assessment.':'Do not continue your individual loading. Contact staff.')+'</p></div>':''));
+ if(isAssigned(d)&&r?.status!=='held')s+=planCard(idsFor(d));
  else if(current()){
  const upcoming=dates.filter(x=>x>d&&isAssigned(x));if(upcoming.length)s+=card('<h3>Next planned Achilles sessions</h3><div class="schedule">'+upcoming.slice(0,3).map(dateRow).join('')+'</div>');
  }
@@ -76,8 +36,7 @@ function calendar(){const month=(name,m)=>card('<h2>'+name+'</h2><div class="sch
 function numberOptions(key,active){return '<div class="options">'+Array.from({length:11},(_,n)=>'<button data-score="'+key+'" data-value="'+n+'" aria-pressed="'+(active===n)+'">'+n+'</button>').join('')+'</div><div class="endpoints"><span>No pain</span><span>Worst pain</span></div>'}
 function radio(name,label,options,val){return '<fieldset><legend>'+label+'</legend>'+options.map(([v,t])=>'<label class="choice"><input type="radio" name="'+name+'" value="'+v+'" '+(val===v?'checked':'')+'> '+t+'</label>').join('')+'</fieldset>'}
 function checkView(){let older=dates.some(d=>d<selected&&isAssigned(d));return card('<button class="subtle-link" data-action="back">Cancel</button><h2>Achilles check-in</h2><p class="muted">Answer before starting your assigned session. This is a self-check, not medical clearance.</p><fieldset><legend>Current pain (0–10)</legend>'+numberOptions('pain',check.pain)+'</fieldset>'+radio('change','Compared with your usual symptoms?', [['same','Same or better'],['worse','Worse'],['unsure','Not sure']],check.change)+(older?radio('recovery','After your last calf session, were symptoms back to usual by the next morning?',[['yes','Yes'],['no','No'],['unsure','Not sure'],['missed','I missed that session']],check.recovery):'')+radio('red','Any sudden severe pain, a pop, or new loss of push-off strength?',[['no','No'],['yes','Yes']],check.red)+'<button class="primary" data-action="check-submit" '+((Number.isInteger(check.pain)&&check.change&&check.red&&(!older||check.recovery))?'':'disabled')+'>Continue</button><p class="small">Answers are not saved or sent to staff.</p>')}
-function evaluate(d,c){const older=dates.some(x=>x<d&&isAssigned(x));if(!isAssigned(d)||!Number.isInteger(c.pain)||c.pain<0||c.pain>10||!c.change||!c.red||(older&&!c.recovery))return 'incomplete';if(c.red==='yes')return 'urgent';if(c.pain>PAIN_CEILING||c.change!=='same'||(older&&!['yes','missed'].includes(c.recovery)))return 'hold';return 'go'}
-function showHold(urgent=false){clearTimer();records[selected]={...(records[selected]||{}),status:'held'};screen=urgent?'urgent':'held';render()}
+function showHold(urgent=false){clearTimer();records[selected]={...(records[selected]||{}),status:'held',urgent};screen=urgent?'urgent':'held';render()}
 function holdView(urgent){return card('<h2>'+(urgent?'Stop and seek prompt assessment':'Pause your Achilles programme')+'</h2><div class="stop"><b>'+(urgent?'Do not continue loading':'Contact your practitioner')+'</b><p>'+(urgent?'New sudden severe pain, a pop or loss of push-off strength needs prompt medical assessment.':'Your reported symptoms are outside the agreed response or uncertain. Ask staff before loading. Do not switch to another session yourself.')+'</p></div><p class="small">The app has not notified staff. Contact them directly.</p><button class="secondary" data-nav="today">Back to today</button>')}
 function startSession(){let all=idsFor(selected);session={date:selected,ids:all,step:0,sets:[],weight:'',reps:String(exercises[all[0]].reps),pain:null};clearTimer();restEnds=0;remaining=0;records[selected]={status:'started',sets:[]};screen='workout';render();window.scrollTo(0,0)}
 function workout(){if(!session||session.date!==selected||!current())return dayView();const id=session.ids[session.step],x=exercises[id];const completed=session.sets.filter(s=>s.id===id).length;const total=session.ids.reduce((s,k)=>s+exercises[k].sets,0);let progress=session.sets.length/total*100;
@@ -116,3 +75,4 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&screen==='workout'&&page==='today'&&remaining>0)tick()});
 if(typeof module!=='undefined')module.exports={schedule,idsFor,evaluate,exercises};
 render();
+
