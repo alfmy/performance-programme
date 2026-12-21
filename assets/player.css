@@ -15,3 +15,8 @@ fieldset{min-width:0;border:0;padding:0;margin:0 0 17px}legend{font-weight:650;f
 @media(min-width:640px){.hero .hero-in{max-width:500px;margin:0 auto}.hero{padding-bottom:54px}.card{padding:22px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media(max-width:350px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .offline-info{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;color:#fff;font-size:.84rem;line-height:1.45}.offline-info button{min-height:44px;padding:8px 12px;border:1px solid rgba(255,255,255,.9);border-radius:11px;background:rgba(255,255,255,.15);color:#fff;font-size:.86rem;font-weight:650;cursor:pointer}.offline-info button[hidden]{display:none}.offline-info button:disabled{opacity:.6}
+
+.hero{padding:12px 0 40px}.hero .top{margin-bottom:8px}.hero .hero-in .hello{font-size:1.55rem}.hero .intro{margin-top:2px;font-size:.9rem}.offline-info{margin-top:2px}
+.rule{font-weight:650;font-size:.95rem;margin:0}
+.how{border-bottom:1px solid var(--line);margin-bottom:10px}.how summary{display:flex;align-items:center;gap:12px;min-height:72px;cursor:pointer;list-style:none}.how summary::-webkit-details-marker{display:none}.how .thumb{flex:0 0 56px}.how .thumb .npc{margin:0;border-radius:10px}.how .howname{flex:1}.how .howname b{display:block}.how .howname small{color:var(--brand2);font-weight:650}.how .chevron{color:var(--muted);font-size:1.5rem}.how[open] .chevron{transform:rotate(90deg)}
+.dose{margin:0 0 12px;line-height:1.6}.dose b{font-size:1.25rem}
