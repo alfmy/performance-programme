@@ -1,0 +1,20 @@
+# Performance OS: Individual programming
+
+## Boundaries
+- Work on the separate performance-programme repository. Never modify production Performance OS wellness/RPE, its data, or the live deployment without explicit authorization.
+- Preserve the existing player-facing mobile experience: Today, Calendar, Progress; clear prescribed sessions, exercise instructions on demand, set-by-set tracking, familiar brand, accessible touch targets and text zoom.
+- This is a public, generic programme. Do not put player identities, medical records, credentials, actual symptom records or confidential staff data into the repository. No persistence or data transmission until club-approved secure access and appropriate clinical permissions are designed.
+- Programme dates, doses, pain ceilings and alternatives must be practitioner-approved. No autonomous diagnosis, progression, return-to-play clearance, or unapproved replacement sessions. Never publish provisional prescriptions as assigned sessions.
+- All loading dates are fixed. Previewing a future session must not allow starting it. No Achilles check-in on unassigned days. Clearly indicate when staff must be contacted; no automatic alert currently exists.
+- Offline cache contains only public static assets. Do not automatically reload an active session. Regenerate the worker after every public asset edit.
+
+## Development
+Use assets/programme.js as the pure data and decision layer; assets/player.js renders the experience. APPROVED_DATES controls which proposed prescriptions are executable. Do not make a later block executable without explicit staff approval. Before a release run:
+
+    node --test tests/*.test.cjs
+    node --check assets/programme.js
+    node --check assets/player.js
+    node scripts/generate-offline-worker.mjs
+    node scripts/test-offline.mjs
+
+Test browser and home-screen offline behavior before release. Never assume simulated cache tests prove iOS behavior.
