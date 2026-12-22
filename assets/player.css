@@ -79,3 +79,6 @@ legend{padding:0}
 .options.pain-scale button{flex:1 0 calc((100% - 30px)/6)}
 .options.pain-scale button:nth-child(n+7){flex-basis:calc((100% - 24px)/5)}
 .options.pain-scale button.over[aria-pressed="false"]{background:#fbe9eb;border-color:#f0c4ca;color:#8f0014}
+
+.done-day{text-align:center}.done-day .tick{display:flex;align-items:center;justify-content:center;width:76px;height:76px;margin:6px auto 14px;border-radius:50%;background:var(--good-wash);color:var(--good-ink);font-size:42px;font-weight:800}
+.cell.done{background:var(--good-wash);color:var(--good-ink)}
