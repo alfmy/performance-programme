@@ -5,7 +5,7 @@ const url=globalThis.SAVE_URL;
 if(!url)return;
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let key=read('pp-key',''),queue=read('pp-queue',{}),busy=false,rejected=false;
+let key=read('pp-key',''),queue=read('pp-queue',{}),busy=false,again=false,rejected=false;
 const ids={},last={};
 function label(){
  const el=document.getElementById('saveStatus');if(!el)return;
@@ -14,8 +14,10 @@ function label(){
  document.getElementById('saveForm').hidden=!!key&&!rejected;
 }
 async function send(){
+ // Anything saved while a send is under way goes straight after it.
+ if(busy)again=true;
  if(busy||!key)return label();
- busy=true;
+ busy=true;again=false;
  try{
   for(const id of Object.keys(queue)){
    const item=queue[id],{k,...session}=item,used=k||key;
@@ -28,13 +30,16 @@ async function send(){
    if(queue[id]===item){delete queue[id];write('pp-queue',queue)}
   }
  }catch{}
- busy=false;label();
+ busy=false;
+ if(again)return send();
+ label();
 }
 globalThis.Sync={save(date,r){
  const body=JSON.stringify([r.status,r.reason,r.check,r.stopPain,r.sets]);
  if(last[date]===body)return;
  last[date]=body;
- const id=ids[date]||(ids[date]=date+'-'+Math.random().toString(36).slice(2,10));
+ const id=r.id||ids[date]||(ids[date]=date+'-'+Math.random().toString(36).slice(2,10));
+ r.id=id;
  queue[id]={k:key||undefined,id,date,rev:Date.now(),status:r.status,reason:r.reason||'',check:r.check||{},stopPain:r.stopPain??null,sets:r.sets||[]};
  write('pp-queue',queue);send();
 }};

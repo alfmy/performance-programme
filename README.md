@@ -14,7 +14,7 @@ This development branch separates data/rules from rendering. The approved-date l
 ## Run locally
 Serve this folder with a static HTTP server (e.g. `python3 -m http.server 8080`). Service workers require HTTPS or localhost. See AGENTS.md for checks.
 
-No player identities or personal data belong in this public project. Entries in the prototype are held in page memory only and never sent to staff. Offline support caches only the generic app shell.
+No player identities or personal data belong in this public project. The player's day (check-in answers, sets, completed or stopped state) is kept in that phone's browser storage and, when saving is on, sent to a private staff sheet. Offline support caches only the generic app shell.
 
 ## Staff development preview
 Run the local server and open `/staff/`. The calendar-first workspace combines club days and fixtures with approved and proposed individual sessions. Select a date to inspect one session; January draft doses can be edited in page memory, reverted, and reviewed but cannot be assigned or approved. Two versioned Achilles template drafts and the source registry are available behind disclosures. The player preview supports a guided check-in, one exercise/set at a time and the prescribed rest timer. It does not collect player details, apply templates or change approvals. It is not authenticated and must not be used for real clinical records. Do not include the staff folder in a player-only release bundle. Staff pages are excluded from the player PWA cache.

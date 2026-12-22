@@ -23,7 +23,8 @@ function setup() {
   p.getRange('B1').setDataValidation(SpreadsheetApp.newDataValidation()
     .requireValueInRange(ss.getSheetByName('Players').getRange('A2:A100'), true).build());
   p.getRange('A2:D2').setValues([['Date','Max pain','Top weight kg','Total kg lifted']]);
-  p.getRange('A3').setFormula('=IFERROR(SORT(CHOOSECOLS(FILTER(Sessions!A2:O, Sessions!B2:B=B1), 3, 13, 11, 12), 1, TRUE), "")');
+  p.getRange('A3').setFormula('=IFERROR(SORT(CHOOSECOLS(FILTER(Sessions!A2:O, Sessions!B2:B=B1, (Sessions!J2:J>0)+(Sessions!I2:I<>"")), 3, 13, 11, 12), 1, TRUE), "")');
+  p.getRange('A3:A200').setNumberFormat('d mmm');
   [['Pain (max per session)', 'B2:B200', 1], ['Top weight (kg)', 'C2:C200', 19], ['Total kg lifted', 'D2:D200', 37]].forEach(function (c) {
     p.insertChart(p.newChart().asLineChart().addRange(p.getRange('A2:A200')).addRange(p.getRange(c[1]))
       .setNumHeaders(1).setOption('title', c[0]).setOption('pointSize', 6).setPosition(c[2], 6, 0, 0).build());

@@ -110,3 +110,34 @@ test('walking and morning answers map onto the unchanged hold rules',()=>{
  for(const c of [{walk:'yes',morning:'no'},{walk:'no',morning:'yes'},{walk:'no',morning:'unsure'}])assert.equal(run(c),'hold');
  assert.equal(run({walk:'no'}),'incomplete');
 });
+
+function phone(store,today='2026-12-22'){
+ const root={innerHTML:''},header={textContent:''};
+ const sandbox={Programme:{...p,dateNow:()=>today},ExerciseMedia:media,
+  localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v)}},
+  document:{getElementById:id=>id==='app'?root:header,querySelectorAll:()=>[],addEventListener(){}},
+  window:{scrollTo(){}},console,setInterval,clearInterval,alert(){}};
+ vm.createContext(sandbox);vm.runInContext(src,sandbox);
+ return {root,run:e=>vm.runInContext(e,sandbox)};
+}
+const finish="startSession();while(records[selected].status!=='done'){session.weight='20';session.pain=2;logSet();clearTimer();remaining=0}";
+test('a finished day shows the tick and stays closed after the app is reopened',()=>{
+ const store={};phone(store).run(finish);
+ const again=phone(store);
+ assert.match(again.root.innerHTML,/All done for today/);
+ assert.doesNotMatch(again.root.innerHTML,/Start check-in/);
+ assert.doesNotMatch(phone(store,'2026-12-25').root.innerHTML,/All done for today/);
+});
+test('a stopped day stays stopped and an unfinished one resumes after reopening',()=>{
+ const stopped={};phone(stopped).run("startSession();session.pain=7;showHold(false,'pain-ceiling')");
+ assert.doesNotMatch(phone(stopped).root.innerHTML,/Start check-in|Continue session/);
+ const open={};phone(open).run("startSession();session.weight='20';session.pain=2;logSet();clearTimer()");
+ const back=phone(open);
+ assert.match(back.root.innerHTML,/Continue session/);
+ assert.strictEqual(back.run('session.sets.length'),1);
+});
+test('another personal link does not inherit the day',()=>{
+ const store={'pp-key':'"one"'};phone(store).run(finish);
+ store['pp-key']='"two"';
+ assert.match(phone(store).root.innerHTML,/Start check-in/);
+});
