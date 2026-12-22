@@ -1,6 +1,8 @@
 'use strict';
 (function(){
 const PAIN_CEILING=5;
+const ACTIVE_STAGE=2;
+const STAGE_NAMES=Object.freeze(["Pain relief & isometrics","Heavy slow resistance","Energy storage & plyometrics","Return to sport & range"]);
 const start='2026-12-21', end='2027-01-31', dateNow=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const offset=(d,n)=>{let x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const fmt=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{...o,timeZone:'UTC'});
@@ -55,9 +57,10 @@ function assess(d,c){
  if(!isAssigned(d))return {decision:'incomplete',reason:'unassigned'};
  if(c.red==='yes')return {decision:'urgent',reason:'urgent-symptoms'};
  if(!Number.isInteger(c.pain)||c.pain<0||c.pain>10||
- !['same','worse','unsure'].includes(c.change)||c.red!=='no'||
+ !['same','worse','unsure','walking-pain'].includes(c.change)||c.red!=='no'||
  (older&&!['yes','no','unsure','missed'].includes(c.recovery)))return {decision:'incomplete',reason:'missing-inputs'};
  if(c.pain>PAIN_CEILING)return {decision:'hold',reason:'pain-ceiling'};
+ if(c.change==='walking-pain')return {decision:'hold',reason:'walking-pain'};
  if(c.change!=='same')return {decision:'hold',reason:'symptom-change'};
  if(older&&!['yes','missed'].includes(c.recovery))return {decision:'hold',reason:'recovery'};
  return {decision:'go',reason:'within-agreed-response'};
@@ -67,7 +70,7 @@ function evaluate(d,c){return assess(d,c).decision;}
 for(const x of Object.values(exercises))Object.freeze(x);
 for(const value of Object.values(plan))Object.freeze(value);
 for(const value of Object.values(BLOCKS))Object.freeze(value);
-const api=Object.freeze({PAIN_CEILING,start,end,dateNow,dates:Object.freeze(dates),fmt,md,home:Object.freeze(home),
+const api=Object.freeze({PAIN_CEILING,ACTIVE_STAGE,STAGE_NAMES,start,end,dateNow,dates:Object.freeze(dates),fmt,md,home:Object.freeze(home),
 schedule,proposedSchedule,proposedIdsFor,exercises:Object.freeze(exercises),idsFor,isAssigned,assess,evaluate,APPROVED_DATES,MATCHES:Object.freeze(MATCHES)});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else globalThis.Programme=api;

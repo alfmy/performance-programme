@@ -26,7 +26,7 @@ test('January fixtures preserved; proposed sessions are locked pending approval'
 });
 test('rules: 5 is within agreed ceiling, 6 holds; worsening and uncertain hold',()=>{
  assert.equal(p.evaluate('2026-12-25',good),'go');
- for(const c of [{pain:6},{change:'worse'},{change:'unsure'},{recovery:'no'},{recovery:'unsure'}])
+ for(const c of [{pain:6},{change:'worse'},{change:'unsure'},{change:'walking-pain'},{recovery:'no'},{recovery:'unsure'}])
   assert.equal(p.evaluate('2026-12-25',{...good,...c}),'hold');
  assert.equal(p.evaluate('2026-12-25',{...good,red:'yes'}),'urgent');
  for(const c of [{pain:11},{pain:-1},{pain:4.5},{change:'unexpected'},{red:'unknown'},{recovery:'unknown'}])

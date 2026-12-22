@@ -51,12 +51,19 @@
     measures:['VISA-A at appropriate review intervals','Morning pain/stiffness and loading response','Calf strength and endurance with standardised methods','Football exposure (minutes, running, accelerations/decelerations)']
   };
   const templates={
-    insertional:{...commons,id:'achilles-insertional',title:'Insertional Achilles',target:'Achilles insertion at the calcaneus',
+    insertional:{...commons,version:'0.2.0-draft',id:'achilles-insertional',
+      coreRules:['Flat floor for calf raises throughout active loading; never drop the heel below floor level.','Avoid static calf stretching and deep ankle dorsiflexion during active rehabilitation.','Keep discomfort tolerable; 5/10 is the agreed individual upper ceiling, not a target. Stop and review if above it or symptoms worsen. Morning heel pain or stiffness must be no worse the following day.','Restore range only in Stage 4 with explicit staff approval.'],
+      phases:[
+        {name:'Pain relief & isometrics',aim:'If irritable or walking is painful: double-leg mid-range calf raise hold on flat floor. 5 × 30–45 s, 2 min rest, daily or before field work if individually assigned.',review:'Advance when walking pain settles and morning stiffness improves; confirm with staff. Isometrics are not guaranteed analgesia.'},
+        {name:'Heavy slow resistance (HSR)',aim:'Flat-floor straight-knee and seated or slight (~15°) knee-bend raises. 3 s up, 3 s down; no bouncing. Aim for 3 sessions per week, at least 48 h apart, subject to football load.',review:'Progress 3–4 sets from double-leg bodyweight 12–15 reps to single-leg bodyweight 12–15 reps, then external load toward 6–8 reps. Advance only after single-leg heavy sets have minimal next-day response and staff review.'},
+        {name:'Energy storage & plyometrics',aim:'If staff approve: 2 sessions per week alongside HSR, 3–4 × 10–20 contacts. Double-leg pogos → single-leg pogos → low-level multidirectional hops and deceleration; flat ground and quiet landings.',review:'Progress only if next-day tendon symptoms do not flare and football exposure has been reviewed.'},
+        {name:'Return to sport & full range',aim:'Gradually reintroduce sprints, cutting and sport-specific drills. Later, restore functional dorsiflexion gradually (incline or slight step-edge only when symptoms settle and staff approve).',review:'Clinician-led review of symptoms, strength, capacity and football load; no automatic return-to-play clearance.'}
+      ],title:'Insertional Achilles',target:'Achilles insertion at the calcaneus',
       rationale:'Develop tensile loading capacity while managing compression at the tendon attachment, integrating football exposure.',
-      range:'Initially avoid loaded end-range dorsiflexion and heel drop below the agreed neutral range. Review footwear, heel lifts and other exercises with staff. Progress range only when clinically appropriate.',
+      range:'Use flat-floor calf raises and do not drop the heel below floor level. Avoid static calf stretching and deep ankle dorsiflexion during active rehab. Restore range only in Stage 4 with staff approval; review footwear and heel lifts with staff.',
       options:[{name:'Standing calf raise',why:'Controlled loading with the knee more extended; use clinician-agreed flat range.'},{name:'Seated calf raise',why:'Controlled plantar-flexor loading with the knee bent; use clinician-agreed flat range.'}],
       evidence:['barcelona','pringels','beyer','isometrics'],
-      loadingNote:'Our December HSR dose is an agreed local prescription, informed by loading principles rather than a direct replication of the insertional trial.'},
+      loadingNote:'The three December HSR sessions retain the agreed 3 × 15 prescription. The 4-stage framework and 5/10 ceiling are the club-approved individual plan, not an exact replication of the insertional trial. January sessions and stage transitions require staff approval.'},
     midportion:{...commons,id:'achilles-midportion',title:'Midportion Achilles',target:'Achilles tendon above its insertion',
       rationale:'Develop calf and tendon capacity using appropriately tolerated progressive loading; adapt the volume and range to presentation and football demands.',
       range:'Use the clinician-agreed starting range and expand as tolerated. Do not automatically transfer insertional range restrictions, or prescribe maximal range from the outset.',

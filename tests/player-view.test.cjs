@@ -74,7 +74,7 @@ test('guided check-in reveals one question, urgent symptoms first; full clinical
  assert.doesNotMatch(day.root.innerHTML,/Current Achilles pain/);
  day.run("check.red='no';checkStep=1;render()");
  assert.match(day.root.innerHTML,/Current Achilles pain/);
- assert.doesNotMatch(day.root.innerHTML,/Compared with your usual/);
+ assert.doesNotMatch(day.root.innerHTML,/How are walking/);
 });
 test('workout displays current exercise, set, prescription and mandatory rest',()=>{
  const day=app('2026-12-22');
@@ -87,4 +87,16 @@ test('workout displays current exercise, set, prescription and mandatory rest',(
  day.run("remaining=150;render()");
  assert.match(day.root.innerHTML,/Next: Standing calf raise, set 1 of 3/);
  assert.doesNotMatch(day.root.innerHTML,/Skip rest|data-action="log"/);
+});
+
+test('insertional stage 2 and agreed safety rules are visible before loading',()=>{
+ const day=app('2026-12-22');
+ assert.match(day.root.innerHTML,/Stage 2 of 4/);
+ assert.match(day.root.innerHTML,/Flat floor only/);
+ assert.match(day.root.innerHTML,/No calf stretching/);
+ assert.match(day.root.innerHTML,/at or below 5\/10/);
+ assert.match(day.root.innerHTML,/stiffness must be no worse/);
+ day.run("startSession();session.pain=6;render()");
+ assert.match(day.root.innerHTML,/Pain 6\/10 is above your 5\/10 limit/);
+ assert.doesNotMatch(day.root.innerHTML,/data-action="log"/);
 });

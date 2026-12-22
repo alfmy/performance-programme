@@ -67,3 +67,5 @@ fieldset{min-width:0;border:0;padding:0;margin:0 0 17px}legend{font-weight:650;f
 .focused-session .options button{min-height:44px}
 @media(max-width:390px){.focused-session .options{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .focused-session .logging .field{font-size:.84rem}
+
+.guardrails{background:var(--hover);border-radius:11px;padding:10px 12px;margin:9px 0}.guardrails p{font-size:.89rem;line-height:1.35;margin:0 0 7px}.guardrails p:last-child{margin:0}.stage-label{font-weight:650;color:var(--brand2);margin:0 0 7px}

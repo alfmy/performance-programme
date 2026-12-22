@@ -27,7 +27,7 @@
     const rail='<aside class="rail" aria-label="Achilles templates"><h2>Achilles tendinopathy</h2>'+Object.entries(lib.templates).map(([k,x])=>'<button type="button" class="variant" data-template="'+k+'" aria-pressed="'+(k===chosen)+'">'+esc(x.title)+'</button>').join('')+'</aside>';
     return '<div class="workspace">'+rail+'<article class="panel template-detail"><div class="topline"><h2>'+esc(t.title)+'</h2><span class="status draft">Draft template</span></div><p class="muted">'+esc(t.target)+' · v'+esc(t.version)+'</p><p>'+esc(t.rationale)+'</p><div class="range"><strong>Range and compression</strong><p>'+esc(t.range)+'</p></div><div class="folds">'+
       fold('Loading options',t.options.map(o=>'<p><strong>'+esc(o.name)+'</strong><br>'+esc(o.why)+'</p>').join('')+'<p class="muted">'+esc(t.loadingNote)+'</p>',t.options.length+' exercises')+
-      fold('Progression and regression',rules(t))+
+      fold('Progression and regression',(t.coreRules?list(t.coreRules):'')+rules(t))+
       fold('Rehabilitation phases','<p class="muted">Clinical milestones, not automatic week-based progression.</p><ol class="phase-list">'+t.phases.map(p=>'<li><b>'+esc(p.name)+'</b><p>'+esc(p.aim)+'</p><p class="muted">'+esc(p.review)+'</p></li>').join('')+'</ol>',t.phases.length+' phases')+
       fold('Measures to review',list(t.measures))+
       fold('Evidence & rationale','<p class="muted">Sources checked '+esc(t.sourceChecked)+'. Practitioner sign-off pending.</p>'+evidence(t),t.evidence.length+' sources')+
@@ -58,7 +58,7 @@
     return '<label class="draft-field">'+esc(label)+'<input name="'+esc(name)+'" '+(numeric?'type="number" min="'+min+'" max="'+max+'" step="1" inputmode="numeric"':'type="text" maxlength="80"')+' required value="'+esc(value)+'"></label>';
   }
   function editor(row,xs){
-    return '<form id="draftForm" class="draft-form"><p class="muted">Edit a local draft. Saving does not approve or assign it.</p>'+xs.map((x,i)=>'<fieldset><legend>'+esc(x.name)+'</legend><div class="edit-grid">'+field(i+'-sets',x.sets,'Sets',1,12)+field(i+'-reps',x.reps,'Reps',1,50)+field(i+'-rest',x.rest,'Rest (s)',0,600)+field(i+'-intensity',x.intensity,'Effort / load')+'<div class="full">'+field(i+'-tempo',x.tempo,'Tempo')+'</div></div></fieldset>').join('')+'<div class="draft-actions"><button class="staff-primary" type="submit">Save draft</button><button class="staff-secondary" type="button" data-cancel>Cancel</button></div></form>';
+    return '<form id="draftForm" class="draft-form"><p class="muted">Prepare a proposed correction. Saving does not change the live player programme.</p>'+xs.map((x,i)=>'<fieldset><legend>'+esc(x.name)+'</legend><div class="edit-grid">'+field(i+'-sets',x.sets,'Sets',1,12)+field(i+'-reps',x.reps,'Reps',1,50)+field(i+'-rest',x.rest,'Rest (s)',0,600)+field(i+'-intensity',x.intensity,'Effort / load')+'<div class="full">'+field(i+'-tempo',x.tempo,'Tempo')+'</div></div></fieldset>').join('')+'<div class="draft-actions"><button class="staff-primary" type="submit">Save draft</button><button class="staff-secondary" type="button" data-cancel>Cancel</button></div></form>';
   }
   function detailView(){
     const c=classify(selected),row=c.row,xs=drafts.get(selected)||row?.exercises||[];
@@ -66,20 +66,23 @@
     const date=fmt(selected,{weekday:'long',day:'numeric',month:'long'});
     let body;
     if(row){
-      body='<div class="session-label"><h3>Calf strength</h3><span class="status '+(row.approved?'approved':'')+'">'+(row.approved?'Approved':'Draft · not assigned')+'</span></div>'+
+      body='<div class="session-label"><h3>Calf strength</h3><span class="status '+(row.approved&&!drafts.has(selected)?'approved':'')+'">'+(row.approved?(drafts.has(selected)?'Original approved · correction pending':'Approved'):'Draft · not assigned')+'</span></div>'+
       (editing?editor(row,xs):'<div class="exercise-list">'+exerciseRows(xs)+'</div><p class="session-context">'+esc(row.context)+'</p>'+
-      (!row.approved?'<button class="staff-primary" type="button" data-edit>Edit draft</button>'+(drafts.has(selected)?'<button class="staff-secondary reset-draft" type="button" data-reset>Restore original draft</button>':''):'')+
-      (drafts.has(selected)?'<p class="muted">Local draft changes · not published</p>':''));
+      ('<button class="staff-primary" type="button" data-edit>'+(row.approved?'Prepare correction':'Edit draft')+'</button>'+(drafts.has(selected)?'<button class="staff-secondary reset-draft" type="button" data-reset>Restore original '+(row.approved?'prescription':'draft')+'</button>':''))+
+      (drafts.has(selected)?'<p class="muted">Local draft changes · not published</p>'+ (row.approved?fold('Currently published prescription',exerciseRows(row.exercises)):''):''));
     }else{
       body='<div class="empty-session"><h3>'+esc(c.title)+'</h3><p>'+esc(proposedSchedule(selected)[2])+'</p></div>';
     }
     const team=home[selected]?fold('Club winter programme',home[selected].map(([a,b])=>'<p><strong>'+esc(a)+'</strong><br>'+esc(b)+'</p>').join('')):'';
-    return '<section class="panel session-panel" aria-label="Selected session"><div class="detail-title"><h2 tabindex="-1" id="selectedDate">'+esc(date)+'</h2>'+(context?'<p class="muted">'+esc(context)+'</p>':'')+'</div><div class="session-body">'+body+'</div><div class="folds">'+team+fold('Programme rules','<p><strong>Agreed pain ceiling: '+PAIN_CEILING+'/10</strong></p><p class="muted">Individual limit, not a medical clearance test. No staff alert is sent.</p>'+rules(lib.templates.insertional),PAIN_CEILING+'/10 · clinical review')+fold('Clinical rationale & evidence','<p>'+esc(lib.templates.insertional.range)+'</p>'+evidence(lib.templates.insertional),'4 sources')+'</div><p class="feedback" role="status">'+esc(feedback)+'</p></section>';
+    return '<section class="panel session-panel" aria-label="Selected session"><div class="detail-title"><h2 tabindex="-1" id="selectedDate">'+esc(date)+'</h2>'+(context?'<p class="muted">'+esc(context)+'</p>':'')+'</div><div class="session-body">'+body+'</div><div class="folds">'+team+fold('Programme rules','<p><strong>Agreed pain ceiling: '+PAIN_CEILING+'/10</strong></p>'+list(lib.templates.insertional.coreRules)+'<p class="muted">Individual limit, not a medical clearance test. No staff alert is sent.</p>'+rules(lib.templates.insertional),PAIN_CEILING+'/10 · clinical review')+fold('Four-stage progression','<ol class="phase-list">'+lib.templates.insertional.phases.map(p=>'<li><b>'+esc(p.name)+'</b><p>'+esc(p.aim)+'</p><p class="muted">'+esc(p.review)+'</p></li>').join('')+'</ol>','Stage 2 · current plan')+fold('Clinical rationale & evidence','<p>'+esc(lib.templates.insertional.range)+'</p>'+evidence(lib.templates.insertional),'4 sources')+'</div><p class="feedback" role="status">'+esc(feedback)+'</p></section>';
   }
-  function reviewView(){
+  function revisionText(){
+ return 'Performance OS — insertional Achilles: proposed programme changes (not yet published)\n'+[...drafts.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([date,xs])=>date+' ('+(byDate.get(date).approved?'correction to assigned session':'proposed session')+')\n'+xs.map(x=>x.name+': '+x.sets+' × '+x.reps+'; '+x.intensity+'; '+x.tempo+'; rest '+x.rest+' s').join('\n')).join('\n\n')+'\n\nPlease review and publish only clinician-approved changes.';
+}
+function reviewView(){
     const approved=rows.filter(r=>r.approved).length,pending=rows.length-approved;
     return '<div class="programme-bar"><div><h2>Insertional Achilles</h2><p class="muted">Individual programme · 21 Dec – 31 Jan</p></div><div class="programme-actions"><span class="approved-count">'+approved+' approved</span><button class="review-button" type="button" data-review>'+pending+' to review</button></div></div>'+
-      '<div class="calendar-layout">'+calendarView()+detailView()+'</div>';
+      '<div class="calendar-layout">'+calendarView()+detailView()+'</div>'+(drafts.size?'<section class="panel changes-panel"><h3>Proposed corrections ('+drafts.size+')</h3><p class="muted">Copy these changes into our chat for review and release to the same player link. No changes are published from this preview.</p><textarea id="changeSummary" readonly rows="5" aria-label="Proposed programme corrections">'+esc(revisionText())+'</textarea><button type="button" class="staff-secondary" data-copy>Copy proposed changes</button><p class="feedback" id="copyFeedback" role="status"></p></section>':'');
   }
   function mediaView(){
     const m=globalThis.ExerciseMedia,candidates=globalThis.MediaCandidates||[];
@@ -108,14 +111,15 @@
     if(ds.month){const m=months[months.indexOf(month)+(ds.month==='next'?1:-1)];if(m)select(dates.find(d=>d.startsWith(m)));return;}
     if('today' in ds){select(dates.includes(actual)?actual:programme.APPROVED_DATES[0]);return;}
     if('review' in ds){const pending=rows.filter(r=>!r.approved);const next=pending.find(r=>r.date>selected)||pending[0];if(next)select(next.date);return;}
-    if('edit' in ds&&byDate.has(selected)&&!byDate.get(selected).approved){editing=true;dirty=false;feedback='';render('#draftForm input');return;}
+    if('edit' in ds&&byDate.has(selected)){editing=true;dirty=false;feedback='';render('#draftForm input');return;}
     if('cancel' in ds){if(!mayLeave())return;editing=false;dirty=false;render('[data-edit]');return;}
+    if('copy' in ds){const field=document.getElementById('changeSummary'),msg=document.getElementById('copyFeedback');if(navigator.clipboard?.writeText){navigator.clipboard.writeText(revisionText()).then(()=>{msg.textContent='Copied. Paste into our chat to request publication.'}).catch(()=>{field.focus();field.select();msg.textContent='Select and copy the text manually.'})}else{field.focus();field.select();msg.textContent='Select and copy the text manually.'}return;}
     if('reset' in ds){drafts.delete(selected);dirty=false;editing=false;feedback='Original draft restored.';render('[data-edit]');}
   });
   document.addEventListener('input',e=>{if(editing&&e.target.closest?.('#draftForm'))dirty=true;});
   document.addEventListener('submit',e=>{
     if(e.target.id!=='draftForm')return;e.preventDefault();
-    let row=byDate.get(selected);if(!row||row.approved||!editing)return;
+    let row=byDate.get(selected);if(!row||!editing)return;
     if(!e.target.reportValidity())return;
     const data=new FormData(e.target);
     const xs=row.exercises.map((x,i)=>({...x,sets:Number(data.get(i+'-sets')),reps:Number(data.get(i+'-reps')),rest:Number(data.get(i+'-rest')),intensity:String(data.get(i+'-intensity')).trim(),tempo:String(data.get(i+'-tempo')).trim()}));

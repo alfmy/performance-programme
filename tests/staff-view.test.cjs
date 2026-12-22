@@ -22,7 +22,7 @@ test('calendar is first and shows only selected session dose, with fixture and d
  assert.match(root.innerHTML,/December 2026/);assert.match(root.innerHTML,/Tuesday 22 December/);
  assert.equal((root.innerHTML.match(/class="exercise-row"/g)||[]).length,2);
  assert.match(root.innerHTML,/3 approved/);assert.match(root.innerHTML,/6 to review/);
- assert.doesNotMatch(root.innerHTML,/data-edit|>Approve</);
+ assert.match(root.innerHTML,/Prepare correction/);assert.doesNotMatch(root.innerHTML,/>Approve</);
  click('review');
  assert.match(root.innerHTML,/January 2027/);assert.match(root.innerHTML,/Friday 1 January/);
  assert.match(root.innerHTML,/data-edit/);assert.match(root.innerHTML,/Draft · not assigned/);
@@ -49,4 +49,14 @@ test('template evidence is progressively disclosed, media remains staff-only',()
  click('template','midportion');assert.match(root.innerHTML,/<h2>Midportion Achilles<\/h2>/);assert.match(root.innerHTML,/Chimenti et al\./);assert.doesNotMatch(root.innerHTML,/Pringels et al\./);
  click('view','media');assert.match(root.innerHTML,/Exercise library/);assert.equal((root.innerHTML.match(/Play demonstration/g)||[]).length,2);assert.doesNotMatch(root.innerHTML,/<iframe|<video/);
  click('view','library');assert.match(root.innerHTML,/<h2>Midportion Achilles<\/h2>/);
+});
+
+test('a correction to an approved session is a copy, not a live publication',()=>{
+ const {root,click,handlers}=app();click('edit');
+ handlers.submit({preventDefault(){},target:{id:'draftForm',reportValidity:()=>true,values:Object.fromEntries([0,1].flatMap(i=>[[i+'-sets','4'],[i+'-reps','10'],[i+'-rest','150'],[i+'-intensity','Effort 7–8/10'],[i+'-tempo','3 sec up · 3 sec down']]))}});
+ assert.match(root.innerHTML,/Original approved · correction pending/);
+ assert.match(root.innerHTML,/Currently published prescription/);
+ assert.match(root.innerHTML,/Copy proposed changes/);
+ assert.match(root.innerHTML,/2026-12-22 \(correction to assigned session\)/);
+ assert.equal(programme.exercises[programme.idsFor('2026-12-22')[0]].reps,15);
 });
