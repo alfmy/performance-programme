@@ -18,11 +18,13 @@ async function send(){
  busy=true;
  try{
   for(const id of Object.keys(queue)){
-   const item=queue[id];
-   const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key,session:item})});
+   const item=queue[id],{k,...session}=item,used=k||key;
+   const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:used,session})});
    const out=await res.json();
-   rejected=out.error==='bad-key';
-   if(!out.ok)break;
+   // A cancelled link's leftovers are dropped so they never block the current one.
+   const stale=out.error==='bad-key'&&used!==key;
+   rejected=out.error==='bad-key'&&!stale;
+   if(!out.ok&&!stale)break;
    if(queue[id]===item){delete queue[id];write('pp-queue',queue)}
   }
  }catch{}
@@ -33,7 +35,7 @@ globalThis.Sync={save(date,r){
  if(last[date]===body)return;
  last[date]=body;
  const id=ids[date]||(ids[date]=date+'-'+Math.random().toString(36).slice(2,10));
- queue[id]={id,date,rev:Date.now(),status:r.status,reason:r.reason||'',check:r.check||{},stopPain:r.stopPain??null,sets:r.sets||[]};
+ queue[id]={k:key||undefined,id,date,rev:Date.now(),status:r.status,reason:r.reason||'',check:r.check||{},stopPain:r.stopPain??null,sets:r.sets||[]};
  write('pp-queue',queue);send();
 }};
 document.addEventListener('submit',e=>{
