@@ -1,5 +1,5 @@
 /* Generated from the current public, static programme. No athlete inputs are cached. */
-const RELEASE = '2871efe2d07b11dd';
+const RELEASE = 'fa5030478b7f8a3c';
 const CACHE_PREFIX = 'performance-player-shell-';
 const CACHE = CACHE_PREFIX + RELEASE;
 const PATHS = ["assets/apple-touch-icon.png","assets/icon-192.png","assets/icon-512.png","assets/icon-maskable-512.png","assets/media.css","assets/media.js","assets/npc.png","assets/offline.js","assets/performance.css","assets/player.css","assets/player.js","assets/programme.js","index.html","manifest.json"];

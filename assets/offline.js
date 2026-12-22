@@ -3,7 +3,7 @@
   const status=document.getElementById('offlineStatus');
   const update=document.getElementById('updateProgramme');
   if(!status||!update)return;
-  let registration=null,ready=false,checking=false,updating=false,cachedRelease=null;
+  let registration=null,ready=false,checking=false,updating=false,cachedRelease=null,forced=false;
   function paint(){
     if(!navigator.onLine){status.textContent=ready?'Offline · saved programme. Reconnect to check for changes.':'Offline · programme not fully downloaded.'}
     else if(registration?.waiting){status.textContent='Programme update ready.'}
@@ -11,6 +11,12 @@
     else if(checking){status.textContent='Preparing offline access…'}
     else{status.textContent='Online · offline access not ready'}
     update.hidden=!(registration?.waiting&&navigator.onLine);
+    // Apply by itself, but never once a check-in or session has begun.
+    if(!updating&&registration?.waiting&&navigator.onLine&&window.canAutoUpdate?.())apply();
+  }
+  function apply(){
+    updating=true;update.disabled=true;status.textContent='Updating programme…';
+    registration.waiting.postMessage({type:'APPLY_UPDATE'});
   }
   function check(worker,repair){
     if(!worker){ready=false;checking=false;paint();return}
@@ -41,14 +47,14 @@
   update.addEventListener('click',()=>{
     if(!registration?.waiting||!navigator.onLine)return;
     if(!window.confirm('Update the programme now? This reloads the app and clears entries from the open session. Finish your session first if needed.'))return;
-    updating=true;update.disabled=true;status.textContent='Updating programme…';
-    registration.waiting.postMessage({type:'APPLY_UPDATE'});
+    forced=true;
+    apply();
   });
   if(!('serviceWorker' in navigator)){
     status.textContent='Offline access not supported on this browser.';return;
   }
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    if(updating){window.location.reload();return}
+    if(updating&&(forced||(window.canAutoUpdate?.()??true))){window.location.reload();return}
     refresh();
   });
   checking=true;paint();

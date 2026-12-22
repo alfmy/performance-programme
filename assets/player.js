@@ -7,6 +7,7 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>'
 let page='today',selected=dateNow(),check={},session=null,screen='day',checkStep=0,timer=null,remaining=0,restEnds=0,records={};
 const app=document.getElementById('app');
 function now(){return dateNow()}
+globalThis.canAutoUpdate=()=>screen==='day'&&!Object.keys(records).length;
 function timeFormat(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function clearTimer(){if(timer)clearInterval(timer);timer=null}
 function goto(p,d){clearTimer();page=p;screen='day';if(d)selected=d;else if(p==='today')selected=now();if(p==='today'&&selected===now()&&session?.date===selected&&session.pain>PAIN_CEILING&&record(selected)?.status==='started')screen='workout';render();window.scrollTo(0,0)}
