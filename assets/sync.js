@@ -1,0 +1,48 @@
+'use strict';
+// Sends session snapshots to the private sheet. Unsent ones wait on this phone.
+(function(){
+const url=globalThis.SAVE_URL;
+if(!url)return;
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let key=read('pp-key',''),queue=read('pp-queue',{}),busy=false,rejected=false;
+const ids={},last={};
+function label(){
+ const el=document.getElementById('saveStatus');if(!el)return;
+ const n=Object.keys(queue).length;
+ el.textContent=!key?'Not saving: enter your code':rejected?'Code not accepted: contact staff':n?'Waiting to send to staff':'Saved for staff';
+ document.getElementById('saveForm').hidden=!!key&&!rejected;
+}
+async function send(){
+ if(busy||!key)return label();
+ busy=true;
+ try{
+  for(const id of Object.keys(queue)){
+   const item=queue[id];
+   const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key,session:item})});
+   const out=await res.json();
+   rejected=out.error==='bad-key';
+   if(!out.ok)break;
+   if(queue[id]===item){delete queue[id];write('pp-queue',queue)}
+  }
+ }catch{}
+ busy=false;label();
+}
+globalThis.Sync={save(date,r){
+ const body=JSON.stringify([r.status,r.reason,r.check,r.stopPain,r.sets]);
+ if(last[date]===body)return;
+ last[date]=body;
+ const id=ids[date]||(ids[date]=date+'-'+Math.random().toString(36).slice(2,10));
+ queue[id]={id,date,rev:Date.now(),status:r.status,reason:r.reason||'',check:r.check||{},stopPain:r.stopPain??null,sets:r.sets||[]};
+ write('pp-queue',queue);send();
+}};
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='saveForm')return;
+ e.preventDefault();
+ key=document.getElementById('saveKey').value.trim();rejected=false;write('pp-key',key);send();
+});
+window.addEventListener('online',send);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')send()});
+document.getElementById('savePanel').hidden=false;
+send();
+})();
