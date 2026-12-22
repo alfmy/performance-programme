@@ -69,11 +69,11 @@ test('player sees static illustrations until a video is explicitly approved',()=
 test('guided check-in reveals one question, urgent symptoms first; full clinical decision unchanged',()=>{
  const day=app('2026-12-24');
  day.run("check={};checkStep=0;screen='check';render()");
- assert.match(day.root.innerHTML,/Question 1 of 4/);
+ assert.match(day.root.innerHTML,/Question 1 of 5/);
  assert.match(day.root.innerHTML,/sudden severe pain/);
- assert.doesNotMatch(day.root.innerHTML,/Current Achilles pain/);
+ assert.doesNotMatch(day.root.innerHTML,/Achilles pain right now/);
  day.run("check.red='no';checkStep=1;render()");
- assert.match(day.root.innerHTML,/Current Achilles pain/);
+ assert.match(day.root.innerHTML,/Achilles pain right now/);
  assert.doesNotMatch(day.root.innerHTML,/How are walking/);
 });
 test('workout displays current exercise, set, prescription and mandatory rest',()=>{
@@ -101,4 +101,12 @@ test('insertional stage 2 and agreed safety rules are visible before loading',()
  day.run("startSession();session.pain=6;render()");
  assert.match(day.root.innerHTML,/Pain 6\/10 is above your 5\/10 limit/);
  assert.doesNotMatch(day.root.innerHTML,/data-action="log"/);
+});
+
+test('walking and morning answers map onto the unchanged hold rules',()=>{
+ const day=app('2026-12-24');
+ const run=c=>p.evaluate('2026-12-24',{red:'no',pain:2,recovery:'yes',change:day.run('symptomChange('+JSON.stringify(c)+')')});
+ assert.equal(run({walk:'no',morning:'no'}),'go');
+ for(const c of [{walk:'yes',morning:'no'},{walk:'no',morning:'yes'},{walk:'no',morning:'unsure'}])assert.equal(run(c),'hold');
+ assert.equal(run({walk:'no'}),'incomplete');
 });
