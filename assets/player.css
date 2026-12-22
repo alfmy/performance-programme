@@ -69,3 +69,5 @@ fieldset{min-width:0;border:0;padding:0;margin:0 0 17px}legend{font-weight:650;f
 .focused-session .logging .field{font-size:.84rem}
 
 .guardrails{background:var(--hover);border-radius:11px;padding:10px 12px;margin:9px 0}.guardrails p{font-size:.89rem;line-height:1.35;margin:0 0 7px}.guardrails p:last-child{margin:0}.stage-label{font-weight:650;color:var(--brand2);margin:0 0 7px}
+
+.rules{margin:9px 0 14px;padding-left:18px;line-height:1.45}.rules li{margin-bottom:4px}.day.quiet{min-height:48px;padding:7px 0}.day.quiet .datebox{background:transparent}.day.quiet .datebox b{font-size:1.05rem}.day.quiet .daytext b{font-weight:500;color:var(--muted)}
