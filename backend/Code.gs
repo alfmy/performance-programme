@@ -89,8 +89,9 @@ function save_(r, player) {
     sets.reduce(function (a, x) { return a + (Number(x[5]) || 0) * (Number(x[6]) || 0); }, 0),
     sets.length || r.stopPain >= 0 ? Math.max.apply(null, [num_(r.stopPain, 10) || 0].concat(sets.map(function (x) { return Number(x[7]) || 0; }))) : '',
     new Date(), r.rev];
-  if (at > 0) s.getRange(at + 1, 1, 1, row.length).setValues([row]); else s.appendRow(row);
   var old = t.getDataRange().getValues();
   for (var j = old.length - 1; j > 0; j--) if (old[j][0] === r.id && old[j][1] === player) t.deleteRow(j + 1);
   sets.forEach(function (x) { t.appendRow(x); });
+  // Written last: this row holds the revision, so a save that failed part-way is redone on retry.
+  if (at > 0) s.getRange(at + 1, 1, 1, row.length).setValues([row]); else s.appendRow(row);
 }

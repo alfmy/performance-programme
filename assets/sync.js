@@ -5,7 +5,7 @@ const url=globalThis.SAVE_URL;
 if(!url)return;
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let key=read('pp-key',''),queue=read('pp-queue',{}),busy=false,again=false,rejected=false;
+let key=read('pp-key',''),queue=read('pp-queue',{}),busy=false,again=false,rejected=false,retry=null,wait=15000;
 const ids={},last={};
 function label(){
  const el=document.getElementById('saveStatus');if(!el)return;
@@ -17,12 +17,15 @@ async function send(){
  // Anything saved while a send is under way goes straight after it.
  if(busy)again=true;
  if(busy||!key)return label();
- busy=true;again=false;label();
+ busy=true;again=false;clearTimeout(retry);label();
  try{
   for(const id of Object.keys(queue)){
    const item=queue[id],{k,...session}=item,used=k||key;
-   const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:used,session})});
-   const out=await res.json();
+   // A request that never answers is abandoned, otherwise it would block every later save.
+   const stop=new AbortController(),limit=setTimeout(()=>stop.abort(),30000);
+   let out;
+   try{const res=await fetch(url,{method:'POST',signal:stop.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:used,session})});
+   out=await res.json()}finally{clearTimeout(limit)}
    // A cancelled link's leftovers are dropped so they never block the current one.
    const stale=out.error==='bad-key'&&used!==key;
    rejected=out.error==='bad-key'&&!stale;
@@ -32,6 +35,8 @@ async function send(){
  }catch{}
  busy=false;
  if(again)return send();
+ // Anything still unsent is tried again while the app stays open.
+ if(Object.keys(queue).length&&!rejected){retry=setTimeout(send,wait);wait=Math.min(wait*2,120000)}else wait=15000;
  label();
 }
 globalThis.Sync={save(date,r){
