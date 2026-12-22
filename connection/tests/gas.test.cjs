@@ -1,0 +1,11 @@
+const test=require('node:test'),a=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),crypto=require('node:crypto'),M=require('../src/model.js');
+const src=fs.readFileSync(require.resolve('../gas/Backend.gs'),'utf8'),keyA='A'.repeat(43),keyB='B'.repeat(43),hash=k=>crypto.createHash('sha256').update(k).digest('hex');
+function setup(){
+ let pair=[0,JSON.stringify(M.seed())],props={STAFF_KEY_SHA256:hash(keyA),PLAYER_KEY_SHA256:hash(keyB),ENABLE_PROGRAMME_API:'YES',PROGRAMME_SHEET_ID:'fictional'};
+ const range=(row)=>({getValue:()=>row===1?'PERFORMANCE_PROGRAMME_ISOLATED_V1':null,getValues:()=>[pair],setValues:p=>{pair=p[0]}});const sheet={getRange:range};
+ const sandbox={PilotModel:M,PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]})},Utilities:{computeDigest:(_,k)=>[...crypto.createHash('sha256').update(k).digest()],DigestAlgorithm:{SHA_256:'sha'},Charset:{UTF_8:'utf8'},formatDate:()=> '2026-12-22'},SpreadsheetApp:{openById:()=>({getSheetByName:()=>sheet}),flush(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},ContentService:{MimeType:{JSON:'json'},createTextOutput:t=>({value:t,setMimeType(){return this}})}};
+ vm.createContext(sandbox);vm.runInContext(src,sandbox);
+ return {props,post:body=>JSON.parse(sandbox.doPost({postData:{contents:JSON.stringify(body)}}).value)};
+}
+test('Apps Script denies missing credentials and disabled API',()=>{let {post,props}=setup();a.match(post({op:'get'}).error,/Not authorised/);props.ENABLE_PROGRAMME_API='NO';a.match(post({op:'get',accessKey:keyA}).error,/disabled/)});
+test('Apps Script derives role on server, protects unpublished doses, records accepted edit',()=>{const {post}=setup(),date='2026-12-22',event={id:'apps_script_event_000000001',revision:0,at:Date.now(),date,type:'publish',confirmed:true,sets:3,reps:12,rest:150,effort:'7–8/10'};a.equal(post({op:'get',accessKey:keyB}).state.plan['2027-01-01'].reps,undefined);a.equal(post({op:'get',accessKey:keyA}).state.plan['2027-01-01'].reps,12);a(post({op:'event',accessKey:keyB,role:'staff',event}).error);a.equal(post({op:'event',accessKey:keyA,event}).state.plan[date].reps,12);a.equal(post({op:'get',accessKey:keyB}).state.plan[date].reps,12);a.equal(post({op:'event',accessKey:keyA,event}).state.revision,1)});

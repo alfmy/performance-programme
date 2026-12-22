@@ -1,0 +1,14 @@
+# Performance OS — programme connection pilot
+
+**Development only.** The private Sites pilot uses fictional data only and its owner simulates Staff and Player. It does not expose a real clinical staff workspace; no real records, player identities, or secrets should be entered. The live generic player and wellness/RPE apps are unchanged.
+
+- The same deterministic model controls both preview and prospective Apps Script backend. 5/10 upper ceiling, urgent signs first, fixed assigned dates, no autonomous stage changes, insertional floor restriction. The January drafts remain unassigned by default.
+- Staff selects a session and explicitly publishes a reviewed correction, generating a new version. Started or past sessions are locked. The player records each set with actual weight, reps and pain; prescribed rest enforced. An incompatible symptom check or set pain pauses the session; no staff notification is sent.
+- The fictional app saves pending events plus the last acknowledged state to browser storage. The staff preview shows only acknowledged records. Offline queue retries on reopen/reconnect; stable event IDs prevent duplicates. Conflicting writes are rejected and retained for review, not silently overwritten. Local storage is used for **fictional** data only. Real offline health records require an approved protected-device storage design and device access policy.
+- Cloudflare D1 in the owner-private preview provides cross-session durability and owner isolation. The real backend is intentionally **not connected**. The chosen target is an independent Google Apps Script project and Google Sheet. See gas/README.md for provisioning, gated API, role isolation and current limitations. The real player frontend still requires authenticated onboarding, a secure transport adapter, approved local data protection and acceptance testing.
+- PWA caches only the static shell and checks for changes when online. The update is activated at a safe point (no started session, edits, or unsynced data). It is not a push update and cannot update while offline. Browser-specific home-screen behavior must be tested on-device.
+
+## Development
+In the Sites source checkout the static assets are present. In the performance-programme GitHub repository, run from connection/: `node scripts/prepare-assets.mjs` to copy the existing branding and exercise assets from ../assets. Then run `node scripts/build.mjs`; this emits a Worker ESM file for Sites. A hosting project is required separately for any new deployment. Run `node --test tests/*.test.cjs tests/*.test.mjs`.
+
+Actual programme orchestration: approval and clinical review remain with staff. Further dates and progression rules are not deployed to the player. Replace no existing deployment until security and clinical acceptance criteria are met.
