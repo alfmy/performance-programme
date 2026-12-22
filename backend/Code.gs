@@ -68,11 +68,29 @@ function doPost(e) {
     var r = d.session;
     if (!/^[a-z0-9-]{8,40}$/.test(r.id) || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !(r.rev > 0) || !Array.isArray(r.sets) || r.sets.length > 30) return reply_({ error: 'invalid' });
     var lock = LockService.getScriptLock(); lock.waitLock(10000);
-    try { save_(r, player); SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+    var stopped;
+    try { stopped = save_(r, player); SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+    // The session is already saved, so a mail problem never loses it.
+    if (stopped) try { alert_(r, player); } catch (mailErr) { console.error('Alert not sent: ' + mailErr); }
     return reply_({ ok: true });
   } catch (err) {
     return reply_({ error: 'failed' });
   }
+}
+
+// Emails the sheet owner once when a session is stopped. Staff still check the sheet.
+function alert_(r, player) {
+  var urgent = word_(r.reason) === 'urgent-symptoms';
+  var pain = num_(r.stopPain, 10) !== '' ? r.stopPain : (r.check ? num_(r.check.pain, 10) : '');
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
+    (urgent ? 'URGENT: ' : '') + 'performOS session stopped - ' + player,
+    player + '\nSession date: ' + r.date + '\nReason: ' + (word_(r.reason) || 'not given').replace(/-/g, ' ') +
+    (pain === '' ? '' : '\nPain: ' + pain + '/10') + '\n\nSheet: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl());
+}
+
+// Run once from the editor: it asks for permission to send mail and sends a test.
+function testAlert() {
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'performOS test alert', 'Alerts are working. No player data in this message.');
 }
 
 // One row per session, replaced on each update, so retries and corrections never duplicate.
@@ -81,7 +99,8 @@ function save_(r, player) {
   var s = ss.getSheetByName('Sessions'), t = ss.getSheetByName('Sets');
   var rows = s.getDataRange().getValues(), at = -1;
   for (var i = 1; i < rows.length; i++) if (rows[i][0] === r.id && rows[i][1] === player) at = i;
-  if (at > 0 && rows[at][14] >= r.rev) return;
+  if (at > 0 && rows[at][14] >= r.rev) return false;
+  var wasHeld = at > 0 && rows[at][3] === 'held';
   var sets = r.sets.map(function (x, i) { return [r.id, player, r.date, word_(x.id), i + 1, num_(x.weight, 500), num_(x.reps, 50), num_(x.pain, 10)]; });
   var c = r.check || {};
   var row = [r.id, player, r.date, word_(r.status), word_(r.reason), num_(c.pain, 10), word_(c.change), word_(c.recovery), num_(r.stopPain, 10), sets.length,
@@ -93,4 +112,5 @@ function save_(r, player) {
   var old = t.getDataRange().getValues();
   for (var j = old.length - 1; j > 0; j--) if (old[j][0] === r.id && old[j][1] === player) t.deleteRow(j + 1);
   sets.forEach(function (x) { t.appendRow(x); });
+  return !wasHeld && r.status === 'held';
 }

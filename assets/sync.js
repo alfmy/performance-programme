@@ -10,14 +10,14 @@ const ids={},last={};
 function label(){
  const el=document.getElementById('saveStatus');if(!el)return;
  const n=Object.keys(queue).length;
- el.textContent=!key?'Not saving: enter your code':rejected?'Code not accepted: contact staff':n?'Waiting to send to staff':'Saved for staff';
+ el.textContent=!key?'Not saving: enter your code':rejected?'Code not accepted: contact staff':n?(busy?'Sending to staff…':'Waiting to send to staff'):'Saved for staff';
  document.getElementById('saveForm').hidden=!!key&&!rejected;
 }
 async function send(){
  // Anything saved while a send is under way goes straight after it.
  if(busy)again=true;
  if(busy||!key)return label();
- busy=true;again=false;
+ busy=true;again=false;label();
  try{
   for(const id of Object.keys(queue)){
    const item=queue[id],{k,...session}=item,used=k||key;
