@@ -10,6 +10,7 @@
     else if(ready){status.textContent='Available offline'}
     else if(checking){status.textContent='Preparing offline access…'}
     else{status.textContent='Online · offline access not ready'}
+    status.hidden=navigator.onLine&&!updating&&!registration?.waiting;
     update.hidden=!(registration?.waiting&&navigator.onLine);
     // Apply by itself, but never once a check-in or session has begun.
     if(!updating&&registration?.waiting&&navigator.onLine&&window.canAutoUpdate?.())apply();

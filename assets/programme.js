@@ -18,9 +18,10 @@ function md(d){
 }
 const plan={};
 function day(type,title,note,...list){list.forEach(d=>plan[d]=[type,title,note])}
-day('rest','Rest','No individual Achilles work today.','2026-12-21','2026-12-23','2026-12-24','2026-12-26','2026-12-27','2026-12-30','2027-01-06','2027-01-15','2027-01-18','2027-01-25','2027-01-26');
-day('hsr','Calf strength','Standing and seated calf raises.','2026-12-22','2026-12-25');
-day('hsr12','Calf strength','Standing and seated calf raises.','2027-01-01','2027-01-07','2027-01-11');
+day('rest','Rest','No individual Achilles work today.','2026-12-21','2026-12-23','2026-12-25','2026-12-27','2026-12-30','2027-01-06','2027-01-15','2027-01-18','2027-01-25','2027-01-26');
+day('rest','Recovery and review','No individual Achilles work. Staff will review how you are.','2027-01-01');
+day('hsr','Calf strength','Standing and seated calf raises.','2026-12-22','2026-12-24','2026-12-26');
+day('hsr12','Calf strength','Standing and seated calf raises.','2027-01-07','2027-01-11');
 day('hsr10','Calf strength','Standing and seated calf raises.','2027-01-19','2027-01-21');
 day('hsr8','Calf strength','Standing and seated calf raises.','2027-01-27');
 day('team','Home training 1 + calf raises','Your own calf raises replace the team calf raises today.','2026-12-28');
@@ -36,7 +37,7 @@ const home={
 };
 // Proposed later sessions remain visible to staff in this data model, never executable
 // by the player until the clinician explicitly approves their date and prescription.
-const APPROVED_DATES=Object.freeze(['2026-12-22','2026-12-25','2026-12-28']);
+const APPROVED_DATES=Object.freeze(['2026-12-22','2026-12-24','2026-12-26','2026-12-28']);
 const proposedSchedule=d=>plan[d]||['pending','Awaiting schedule','Staff will confirm your next dates. No additional Achilles session is assigned.'];
 const proposedIdsFor=d=>BLOCKS[proposedSchedule(d)[0]]||[];
 const schedule=d=>proposedIdsFor(d).length&&!APPROVED_DATES.includes(d)
