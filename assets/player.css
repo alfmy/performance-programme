@@ -72,3 +72,10 @@ fieldset{min-width:0;border:0;padding:0;margin:0 0 17px}legend{font-weight:650;f
 
 .rules{margin:9px 0 14px;padding-left:18px;line-height:1.45}.rules li{margin-bottom:4px}.day.quiet{min-height:48px;padding:7px 0}.day.quiet .datebox{background:transparent}.day.quiet .datebox b{font-size:1.05rem}.day.quiet .daytext b{font-weight:500;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.weekday{font-size:.72rem;color:var(--muted)}.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;padding:3px 0;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text);cursor:pointer}.cell small{font-size:.66rem;color:var(--muted);line-height:1.15}.cell.load{background:var(--brand-wash);border-color:var(--brand2)}.cell.load small{color:var(--brand2);font-weight:700}.cell[aria-current=date]{outline:2px solid var(--text)}.cell.past{opacity:.45}.stage summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer;list-style:none}
+
+/* Pain 0-10: two full rows, over-limit numbers tinted. */
+legend{padding:0}
+.options.pain-scale{display:flex;flex-wrap:wrap}
+.options.pain-scale button{flex:1 0 calc((100% - 30px)/6)}
+.options.pain-scale button:nth-child(n+7){flex-basis:calc((100% - 24px)/5)}
+.options.pain-scale button.over[aria-pressed="false"]{background:#fbe9eb;border-color:#f0c4ca;color:#8f0014}
