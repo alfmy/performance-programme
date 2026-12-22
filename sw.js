@@ -1,8 +1,8 @@
 /* Generated from the current public, static programme. No athlete inputs are cached. */
-const RELEASE = 'f3355585fdab310d';
+const RELEASE = '742102d152e9aa5c';
 const CACHE_PREFIX = 'performance-player-shell-';
 const CACHE = CACHE_PREFIX + RELEASE;
-const PATHS = ["assets/apple-touch-icon.png","assets/icon-192.png","assets/icon-512.png","assets/icon-maskable-512.png","assets/media.css","assets/media.js","assets/npc.png","assets/offline.js","assets/performance.css","assets/player.css","assets/player.js","assets/programme.js","index.html","manifest.json"];
+const PATHS = ["assets/apple-touch-icon.png","assets/config.js","assets/icon-192.png","assets/icon-512.png","assets/icon-maskable-512.png","assets/media.css","assets/media.js","assets/npc.png","assets/offline.js","assets/performance.css","assets/player.css","assets/player.js","assets/programme.js","assets/sync.js","index.html","manifest.json"];
 const urls = PATHS.map(p => new URL(p, self.registration.scope).href);
 const entry = new URL('index.html', self.registration.scope).href;
 const root = new URL(self.registration.scope).pathname;

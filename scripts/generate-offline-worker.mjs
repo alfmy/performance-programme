@@ -15,7 +15,7 @@ const paths=[
  'assets/apple-touch-icon.png','assets/icon-192.png','assets/icon-512.png',
  'assets/icon-maskable-512.png','assets/npc.png','assets/offline.js',
  'assets/performance.css','assets/player.css','assets/player.js',
- 'assets/programme.js','assets/media.js','assets/media.css','index.html','manifest.json',...mediaPaths
+ 'assets/programme.js','assets/config.js','assets/sync.js','assets/media.js','assets/media.css','index.html','manifest.json',...mediaPaths
 ].sort();
 const template=readFileSync(join(root,'scripts','offline-sw.template.js'),'utf8');
 const hash=createHash('sha256').update(template);
