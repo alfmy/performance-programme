@@ -42,13 +42,17 @@ function numberOptions(key,active){return '<div class="options">'+Array.from({le
 function radio(name,label,options,val){return '<fieldset><legend>'+label+'</legend>'+options.map(([v,t])=>'<label class="choice"><input type="radio" name="'+name+'" value="'+v+'" '+(val===v?'checked':'')+'> '+t+'</label>').join('')+'</fieldset>'}
 function questions(){
  const list=[
-  ['red','Any sudden severe pain, a pop, or new loss of push-off strength?',[['no','No'],['yes','Yes']]],
-  ['pain','Current Achilles pain (0–10)',null],
-  ['change','How are walking and your usual heel symptoms?',[['same','Walking comfortable; heel pain and morning stiffness same or better'],['walking-pain','Walking is painful'],['worse','Heel pain or morning stiffness is worse'],['unsure','Not sure']]]
+  ['red','Any sudden severe pain, a pop, or loss of push-off?',[['no','No'],['yes','Yes']]],
+  ['pain','Achilles pain right now?',null],
+  ['walk','Does it hurt to walk?',[['no','No'],['yes','Yes']]],
+  ['morning','Was your heel pain or stiffness worse than usual this morning?',[['no','No'],['yes','Yes'],['unsure','Not sure']]]
  ];
- if(dates.some(d=>d<selected&&isAssigned(d)))list.push(['recovery','The morning after your last calf session, were heel pain and stiffness no worse than usual?',[['yes','Yes'],['no','No'],['unsure','Not sure'],['missed','I missed that session']]]);
+ // Stored values keep their meaning: recovery "yes" = recovered as usual.
+ if(dates.some(d=>d<selected&&isAssigned(d)))list.push(['recovery','Was it worse the morning after your last session?',[['yes','No'],['no','Yes'],['unsure','Not sure'],['missed','I missed that session']]]);
  return list;
 }
+// Walking pain outranks the morning answer; the hold rules themselves are unchanged.
+function symptomChange(c){return c.walk==='yes'?'walking-pain':c.morning==='yes'?'worse':c.morning==='unsure'?'unsure':c.walk==='no'&&c.morning==='no'?'same':undefined}
 function checkView(){
  const q=questions(),[key,label,options]=q[checkStep],answered=key==='pain'?Number.isInteger(check.pain):!!check[key];
  const progress='<div class="row"><span class="eyebrow">Achilles check-in</span><span class="small">Question '+(checkStep+1)+' of '+q.length+'</span></div><div class="progress-track"><i style="width:'+((checkStep+1)/q.length*100)+'%"></i></div>';
@@ -102,7 +106,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.
  if(a==='check'&&current()&&isAssigned(selected)&&!record(selected)){check={};checkStep=0;screen='check';render();window.scrollTo(0,0)}
  else if(a==='back'){screen='day';render()}
  else if(a==='check-prev'&&screen==='check'&&checkStep>0){checkStep--;render();app.focus?.({preventScroll:true});window.scrollTo(0,0)}
- else if(a==='check-submit'&&current()&&screen==='check'){const q=questions(),key=q[checkStep][0];if(key==='pain'?!Number.isInteger(check.pain):!check[key])return;if(key==='pain'&&check.red==='no'&&check.pain>PAIN_CEILING){showHold(false,'pain-ceiling');return}if(checkStep<q.length-1){checkStep++;render();app.focus?.({preventScroll:true});window.scrollTo(0,0);return}const result=assess(selected,check);if(result.decision==='urgent')showHold(true,result.reason);else if(result.decision==='hold')showHold(false,result.reason);else if(result.decision==='go')startSession()}
+ else if(a==='check-submit'&&current()&&screen==='check'){const q=questions(),key=q[checkStep][0];if(key==='pain'?!Number.isInteger(check.pain):!check[key])return;if(key==='pain'&&check.red==='no'&&check.pain>PAIN_CEILING){showHold(false,'pain-ceiling');return}if(checkStep<q.length-1){checkStep++;render();app.focus?.({preventScroll:true});window.scrollTo(0,0);return}check.change=symptomChange(check);const result=assess(selected,check);if(result.decision==='urgent')showHold(true,result.reason);else if(result.decision==='hold')showHold(false,result.reason);else if(result.decision==='go')startSession()}
  else if(a==='resume'&&current()&&session&&session.date===selected&&record(selected)?.status==='started'){screen='workout';runTimer();render()}
  else if(a==='log')logSet();else if(a==='undo')undoSet();else if(a==='pain-clear'&&session){session.pain=null;render()}else if(a==='stop')showHold(false,session?.pain>PAIN_CEILING?'pain-ceiling':'manual-stop')
 });
