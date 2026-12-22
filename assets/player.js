@@ -8,6 +8,8 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>'
 let page='today',selected=dateNow(),check={},session=null,screen='day',checkStep=0,timer=null,remaining=0,restEnds=0,records={};
 const app=document.getElementById('app');
 function now(){return dateNow()}
+let shownDay=now();
+function newDay(){if(now()===shownDay)return false;shownDay=now();clearTimer();page='today';screen='day';selected=shownDay;check={};render();window.scrollTo(0,0);return true}
 globalThis.canAutoUpdate=()=>screen==='day'&&records[now()]?.status!=='started';
 // The day is kept on this phone, so a finished or stopped session stays closed and an unfinished one resumes.
 function owner(){try{return JSON.parse(globalThis.localStorage.getItem('pp-key'))||''}catch{return ''}}
@@ -66,7 +68,7 @@ function checkView(){
  const input=key==='pain'?'<fieldset><legend>'+label+'</legend>'+numberOptions('pain',check.pain)+'</fieldset>':radio(key,label,options,check[key]);
  return card(progress+input+'<button class="primary" data-action="check-submit" '+(answered?'':'disabled')+'>'+(checkStep===q.length-1?'Continue to session':'Next')+'</button><button class="subtle-link check-back" data-action="'+(checkStep?'check-prev':'back')+'">'+(checkStep?'Previous question':'Cancel')+'</button><p class="small check-note">Not medical clearance. '+(globalThis.SAVE_URL?'Answers go to your staff.':'Answers are not saved or sent.')+'</p>');
 }
-function showHold(urgent=false,reason='manual-stop'){clearTimer();records[selected]={...(records[selected]||{}),status:'held',urgent,reason,check:{...check},stopPain:screen==='workout'?session?.pain??null:null};screen=urgent?'urgent':'held';render();window.scrollTo(0,0)}
+function showHold(urgent=false,reason='manual-stop'){clearTimer();records[selected]={...(records[selected]||{}),status:'held',urgent,reason,check:{...(screen==='workout'?records[selected]?.check:check)},stopPain:screen==='workout'?session?.pain??null:null};screen=urgent?'urgent':'held';render();window.scrollTo(0,0)}
 function holdReason(reason){return ({
  'urgent-symptoms':'Your answers indicate sudden severe pain, a pop or new loss of push-off strength.',
  'pain-ceiling':'Your reported pain exceeds your agreed '+PAIN_CEILING+'/10 limit.',
@@ -111,18 +113,19 @@ function logSet(){if(!session||!current()||remaining>0||!Number.isInteger(sessio
 }
 document.addEventListener('change',e=>{if(screen==='check'&&e.target.type==='radio'){check[e.target.name]=e.target.value;if(e.target.name==='red'&&e.target.value==='yes'){showHold(true,'urgent-symptoms');return}render();document.querySelector?.('input[name="'+e.target.name+'"][value="'+e.target.value+'"]')?.focus()}});
 document.addEventListener('input',e=>{if(screen==='workout'&&session){if(e.target.id==='weight')session.weight=e.target.value;if(e.target.id==='reps')session.reps=e.target.value;let log=document.querySelector('[data-action="log"]');if(log)log.disabled=remaining>0||session.pain===null||session.pain>PAIN_CEILING||session.weight===''}});
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.nav){goto(b.dataset.nav);return}if(b.dataset.date&&dates.includes(b.dataset.date)){goto('today',b.dataset.date);return}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled||newDay())return;if(b.dataset.nav){goto(b.dataset.nav);return}if(b.dataset.date&&dates.includes(b.dataset.date)){goto('today',b.dataset.date);return}
  const a=b.dataset.action;if(b.dataset.score==='pain'&&screen==='check'){check.pain=Number(b.dataset.value);render();document.querySelector?.('[data-score="pain"][data-value="'+b.dataset.value+'"]')?.focus();return}
- if(b.dataset.score==='setpain'&&screen==='workout'&&session){session.pain=Number(b.dataset.value);render();if(session.pain>PAIN_CEILING){document.querySelector?.('[data-action="stop"]')?.focus()}else{document.querySelector?.('[data-score="setpain"][data-value="'+b.dataset.value+'"]')?.focus()}return}
+ if(b.dataset.score==='setpain'&&screen==='workout'&&session){session.pain=Number(b.dataset.value);records[selected].stopPain=session.pain>PAIN_CEILING?session.pain:null;render();if(session.pain>PAIN_CEILING){document.querySelector?.('[data-action="stop"]')?.focus()}else{document.querySelector?.('[data-score="setpain"][data-value="'+b.dataset.value+'"]')?.focus()}return}
  if(a==='check'&&current()&&isAssigned(selected)&&!record(selected)){check={};checkStep=0;screen='check';render();window.scrollTo(0,0)}
  else if(a==='back'){screen='day';render()}
  else if(a==='check-prev'&&screen==='check'&&checkStep>0){checkStep--;render();app.focus?.({preventScroll:true});window.scrollTo(0,0)}
  else if(a==='check-submit'&&current()&&screen==='check'){const q=questions(),key=q[checkStep][0];if(key==='pain'?!Number.isInteger(check.pain):!check[key])return;if(key==='pain'&&check.red==='no'&&check.pain>PAIN_CEILING){showHold(false,'pain-ceiling');return}if(checkStep<q.length-1){checkStep++;render();app.focus?.({preventScroll:true});window.scrollTo(0,0);return}check.change=symptomChange(check);const result=assess(selected,check);if(result.decision==='urgent')showHold(true,result.reason);else if(result.decision==='hold')showHold(false,result.reason);else if(result.decision==='go')startSession()}
  else if(a==='resume'&&current()&&session&&session.date===selected&&record(selected)?.status==='started'){screen='workout';runTimer();render()}
  else if(a==='skip-rest'&&screen==='workout'){clearTimer();restEnds=0;remaining=0;render()}
- else if(a==='log')logSet();else if(a==='undo')undoSet();else if(a==='pain-clear'&&session){session.pain=null;render()}else if(a==='stop'&&confirmStop())showHold(false,session?.pain>PAIN_CEILING?'pain-ceiling':'manual-stop')
+ else if(a==='log')logSet();else if(a==='undo')undoSet();else if(a==='pain-clear'&&session){session.pain=null;records[selected].stopPain=null;render()}else if(a==='stop'&&confirmStop())showHold(false,session?.pain>PAIN_CEILING?'pain-ceiling':'manual-stop')
 });
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&screen==='workout'&&page==='today'&&remaining>0)tick()});
+globalThis.addEventListener?.('pageshow',newDay);globalThis.addEventListener?.('focus',newDay);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!newDay()&&screen==='workout'&&page==='today'&&remaining>0)tick()});
 // A different personal link starts clean.
 globalThis.addEventListener?.('hashchange',()=>{if(owner()!==OWNER)globalThis.location.reload()});
 if(typeof module!=='undefined')module.exports={schedule,idsFor,evaluate,exercises};
