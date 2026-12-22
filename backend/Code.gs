@@ -1,4 +1,5 @@
-// Performance OS programme saving. Paste into Extensions > Apps Script of a NEW, private Google Sheet.
+/** @OnlyCurrentDoc */
+// performOS programme saving. Bound to the private Player Programme Data sheet.
 // Write-only: the player app can add sessions but can never read the sheet.
 var SESSION_HEAD = ['Session ID','Date','Status','Reason','Pain before','Symptoms','Next-morning recovery','Pain when stopped','Sets done','Top weight kg','Total kg lifted','Max set pain','Updated','Revision'];
 var SET_HEAD = ['Session ID','Date','Exercise','Set','Weight kg','Reps','Pain'];
