@@ -5,7 +5,7 @@
 - Preserve the existing player-facing mobile experience: Today, Calendar, Progress; clear prescribed sessions, exercise instructions on demand, set-by-set tracking, familiar brand, accessible touch targets and text zoom.
 - This is a public, generic programme. Do not put player identities, medical records, credentials, actual symptom records or confidential staff data into the repository. No persistence or data transmission until club-approved secure access and appropriate clinical permissions are designed.
 - Programme dates, doses, pain ceilings and alternatives must be practitioner-approved. No autonomous diagnosis, progression, return-to-play clearance, or unapproved replacement sessions. Never publish provisional prescriptions as assigned sessions.
-- All loading dates are fixed. Previewing a future session must not allow starting it. No Achilles check-in on unassigned days. Clearly indicate when staff must be contacted; a stopped session emails the sheet owner once it reaches the sheet; this does not replace direct contact.
+- All loading dates are fixed. Previewing a future session must not allow starting it. No Achilles check-in on unassigned days. Clearly indicate when staff must be contacted; no automatic alert currently exists.
 - Offline cache contains only public static assets. Do not automatically reload an active session. Regenerate the worker after every public asset edit.
 
 ## Development
