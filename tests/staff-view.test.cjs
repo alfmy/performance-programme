@@ -7,32 +7,46 @@ const programme=require('../assets/programme.js');
 const media=require('../assets/media.js');
 const candidates=require('../staff/media-candidates.js');
 const source=fs.readFileSync(require.resolve('../staff/staff.js'),'utf8');
-test('staff preview switches subtypes, shows evidence and review without write controls',()=>{
- let handler;let focusCount=0;
- const root={innerHTML:'',querySelector:()=>({focus:()=>focusCount++})};
+function app(){
+ const handlers={},root={innerHTML:'',querySelector:()=>({focus(){}})};
  const navs=['library','review','media'].map(view=>({dataset:{view},setAttribute(){}}));
- const sandbox={TemplateLibrary:lib,Programme:programme,ExerciseMedia:media,MediaCandidates:candidates,document:{
-  getElementById:()=>root,querySelectorAll:()=>navs,addEventListener:(name,fn)=>{if(name==='click')handler=fn}
- }};
+ const sandbox={TemplateLibrary:lib,Programme:{...programme,dateNow:()=> '2026-12-22'},ExerciseMedia:media,MediaCandidates:candidates,document:{
+  getElementById:id=>id==='view'?root:null,querySelectorAll:()=>navs,addEventListener:(name,fn)=>handlers[name]=fn
+ },FormData:class{constructor(form){this.values=form.values}get(k){return this.values[k]}},window:{confirm:()=>true}};
  vm.createContext(sandbox);vm.runInContext(source,sandbox);
- assert.match(root.innerHTML,/<h2>Insertional Achilles<\/h2>/);
- assert.match(root.innerHTML,/Pringels et al\./);
- const click=(type,value)=>handler({target:{closest:selector=>selector==='button[data-'+type+']'?{dataset:{[type]:value}}:null}});
- click('template','midportion');
- assert.match(root.innerHTML,/<h2>Midportion Achilles<\/h2>/);
- assert.match(root.innerHTML,/Chimenti et al\./);
- assert.doesNotMatch(root.innerHTML,/Pringels et al\./);
- assert.equal(focusCount,1);
- click('view','review');
- assert.equal((root.innerHTML.match(/class="assignment"/g)||[]).length,9);
- assert.equal((root.innerHTML.match(/class="status approved"/g)||[]).length,3);
- assert.match(root.innerHTML,/MD\+1/);
- assert.doesNotMatch(root.innerHTML,/<button[^>]*>Approve/);
- click('view','media');
- assert.match(root.innerHTML,/Exercise media/);
- assert.equal((root.innerHTML.match(/Play demonstration/g)||[]).length,2);
- assert.doesNotMatch(root.innerHTML,/<iframe|<video/);
- assert.match(root.innerHTML,/Approval pending/);
- click('view','library');
- assert.match(root.innerHTML,/<h2>Midportion Achilles<\/h2>/);
+ const click=(type,value='')=>{let b={dataset:{[type]:value}};handlers.click({target:{closest:selector=>selector==='button'||selector==='button[data-'+type+']'?b:null}})};
+ return {root,click,handlers};
+}
+test('calendar is first and shows only selected session dose, with fixture and draft status',()=>{
+ const {root,click}=app();
+ assert.match(root.innerHTML,/December 2026/);assert.match(root.innerHTML,/Tuesday 22 December/);
+ assert.equal((root.innerHTML.match(/class="exercise-row"/g)||[]).length,2);
+ assert.match(root.innerHTML,/3 approved/);assert.match(root.innerHTML,/6 to review/);
+ assert.doesNotMatch(root.innerHTML,/data-edit|>Approve</);
+ click('review');
+ assert.match(root.innerHTML,/January 2027/);assert.match(root.innerHTML,/Friday 1 January/);
+ assert.match(root.innerHTML,/data-edit/);assert.match(root.innerHTML,/Draft · not assigned/);
+ for(const d of programme.MATCHES.filter(d=>d.startsWith('2027-01')))assert.match(root.innerHTML,new RegExp('data-date="'+d+'"[^>]*Match day'));
+ click('date','2027-01-05');assert.match(root.innerHTML,/Match day/);assert.doesNotMatch(root.innerHTML,/class="exercise-row"/);
+ click('date','2027-01-27');assert.match(root.innerHTML,/4 × 8/);
+});
+test('draft edit only changes the selected local copy, never approval or player dose',()=>{
+ const {root,click,handlers}=app();click('review');click('edit');
+ assert.match(root.innerHTML,/id="draftForm"/);
+ const original=programme.proposedIdsFor('2027-01-01').map(id=>programme.exercises[id].reps);
+ handlers.submit({preventDefault(){},target:{id:'draftForm',reportValidity:()=>true,values:Object.fromEntries([0,1].flatMap(i=>[[i+'-sets','4'],[i+'-reps','10'],[i+'-rest','150'],[i+'-intensity','Effort 7–8/10'],[i+'-tempo','3 sec up · 3 sec down']]))}});
+ assert.match(root.innerHTML,/4 × 10/);assert.match(root.innerHTML,/Draft saved for this preview only/);
+ assert.deepEqual(programme.idsFor('2027-01-01'),[]);
+ assert.deepEqual(programme.proposedIdsFor('2027-01-01').map(id=>programme.exercises[id].reps),original);
+ click('date','2027-01-07');assert.match(root.innerHTML,/3 × 12/);
+ click('date','2027-01-01');assert.match(root.innerHTML,/4 × 10/);
+ click('reset');assert.match(root.innerHTML,/3 × 12/);
+});
+test('template evidence is progressively disclosed, media remains staff-only',()=>{
+ const {root,click}=app();click('view','library');
+ assert.match(root.innerHTML,/<h2>Insertional Achilles<\/h2>/);assert.match(root.innerHTML,/Pringels et al\./);
+ assert.match(root.innerHTML,/<details class="fold"><summary><span>Evidence &amp; rationale/);
+ click('template','midportion');assert.match(root.innerHTML,/<h2>Midportion Achilles<\/h2>/);assert.match(root.innerHTML,/Chimenti et al\./);assert.doesNotMatch(root.innerHTML,/Pringels et al\./);
+ click('view','media');assert.match(root.innerHTML,/Exercise library/);assert.equal((root.innerHTML.match(/Play demonstration/g)||[]).length,2);assert.doesNotMatch(root.innerHTML,/<iframe|<video/);
+ click('view','library');assert.match(root.innerHTML,/<h2>Midportion Achilles<\/h2>/);
 });

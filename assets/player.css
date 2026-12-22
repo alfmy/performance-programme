@@ -35,3 +35,35 @@ fieldset{min-width:0;border:0;padding:0;margin:0 0 17px}legend{font-weight:650;f
 .options{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}.options button{min-height:44px}
 .row{flex-wrap:wrap}.row .badge{white-space:normal}.subtle-link{min-height:44px}
 .how summary:focus-visible,.fewer summary:focus-visible{outline:3px solid #e0b000;outline-offset:3px}
+
+/* Focused session: one exercise, one set and one next action. */
+.focused-session .hero{padding-bottom:36px}
+.focused-session .hero .intro{display:none}
+.focused-session .hero .hello{font-size:1.28rem}
+.exercise-title{margin:12px 0 8px!important;font-size:1.35rem}
+.set-strip{display:grid;grid-template-columns:repeat(var(--sets),minmax(0,1fr));gap:5px;margin:9px 0 12px}
+.set-strip span{background:var(--hover);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 3px;text-align:center;font-size:.81rem;font-weight:650}
+.set-strip .set-active{border-color:var(--brand2);color:var(--brand2);background:var(--brand-wash)}
+.set-strip .set-done{background:var(--good-wash);color:var(--good-ink)}
+.workout-dose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.workout-dose div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--hover);border-radius:10px;padding:10px 3px;text-align:center}
+.workout-dose small{color:var(--muted);font-size:.77rem;line-height:1.35}
+.workout-dose strong{font-size:1.38rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.tempo-line{font-size:.89rem;font-weight:600;color:var(--muted);text-align:center;margin:10px 0 0}
+.focused-session .how{margin:2px 0 12px}
+.focused-session .how summary{min-height:60px}
+.focused-session .how .thumb{flex-basis:44px}
+.logging h3{margin:0 0 9px}
+.logging .field{padding:0;border:0;background:transparent}
+.logging .fewer{margin:0 0 8px}
+.logging fieldset{margin-bottom:8px}
+.check-back{display:block;width:100%;text-align:center;margin-top:3px}
+.check-note{margin-top:8px;text-align:center}
+.rest-state{text-align:center;padding:18px 0}
+@media(min-width:640px){.focused-session .hero{padding-bottom:38px}}
+/* Keep the agreed range at the point of execution, not hidden in media. */
+.range-cue{font-size:.87rem;font-weight:650;margin:8px 0 0;color:var(--text);line-height:1.35}
+.focused-session .options{grid-template-columns:repeat(6,minmax(0,1fr))}
+.focused-session .options button{min-height:44px}
+@media(max-width:390px){.focused-session .options{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.focused-session .logging .field{font-size:.84rem}

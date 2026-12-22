@@ -65,3 +65,26 @@ test('player sees static illustrations until a video is explicitly approved',()=
  assert.match(day.root.innerHTML,/assets\/npc\.png/);
  assert.doesNotMatch(day.root.innerHTML,/Play demonstration|<iframe|youtube/);
 });
+
+test('guided check-in reveals one question, urgent symptoms first; full clinical decision unchanged',()=>{
+ const day=app('2026-12-25');
+ day.run("check={};checkStep=0;screen='check';render()");
+ assert.match(day.root.innerHTML,/Question 1 of 4/);
+ assert.match(day.root.innerHTML,/sudden severe pain/);
+ assert.doesNotMatch(day.root.innerHTML,/Current Achilles pain/);
+ day.run("check.red='no';checkStep=1;render()");
+ assert.match(day.root.innerHTML,/Current Achilles pain/);
+ assert.doesNotMatch(day.root.innerHTML,/Compared with your usual/);
+});
+test('workout displays current exercise, set, prescription and mandatory rest',()=>{
+ const day=app('2026-12-22');
+ day.run("startSession()");
+ assert.match(day.root.innerHTML,/Standing calf raise/);
+ assert.doesNotMatch(day.root.innerHTML,/Seated calf raise/);
+ assert.match(day.root.innerHTML,/Complete set 1/);
+ assert.match(day.root.innerHTML,/3 sec up · 3 sec down/);
+ assert.match(day.root.innerHTML,/2:30/);
+ day.run("remaining=150;render()");
+ assert.match(day.root.innerHTML,/Next: Standing calf raise, set 1 of 3/);
+ assert.doesNotMatch(day.root.innerHTML,/Skip rest|data-action="log"/);
+});
