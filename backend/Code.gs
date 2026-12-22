@@ -1,34 +1,56 @@
 /** @OnlyCurrentDoc */
 // performOS programme saving. Bound to the private Player Programme Data sheet.
 // Write-only: the player app can add sessions but can never read the sheet.
-var SESSION_HEAD = ['Session ID','Date','Status','Reason','Pain before','Symptoms','Next-morning recovery','Pain when stopped','Sets done','Top weight kg','Total kg lifted','Max set pain','Updated','Revision'];
-var SET_HEAD = ['Session ID','Date','Exercise','Set','Weight kg','Reps','Pain'];
+var SESSION_HEAD = ['Session ID','Player','Date','Status','Reason','Pain before','Symptoms','Next-morning recovery','Pain when stopped','Sets done','Top weight kg','Total kg lifted','Max set pain','Updated','Revision'];
+var SET_HEAD = ['Session ID','Player','Date','Exercise','Set','Weight kg','Reps','Pain'];
+// Personal link = APP + code. Names and codes live only in the private Players tab.
+var APP = 'https://alfmy.github.io/performance-programme/#k=';
 
-// Run once from the editor. The player's code appears in the log.
+// Run from the editor. Creates the tabs; an old layout without a Player column is rebuilt.
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (ss.getSheetByName('Sessions')) throw new Error('Already set up');
-  var s = ss.insertSheet('Sessions'); s.appendRow(SESSION_HEAD); s.setFrozenRows(1);
+  if (!ss.getSheetByName('Players')) {
+    var n = ss.insertSheet('Players'); n.appendRow(['Name','Code','Personal link']); n.setFrozenRows(1);
+  }
+  var s = ss.getSheetByName('Sessions');
+  if (s && s.getRange('B1').getValue() === 'Player') return;
+  ['Progress','Sets','Sessions'].forEach(function (name) { var x = ss.getSheetByName(name); if (x) ss.deleteSheet(x); });
+  s = ss.insertSheet('Sessions'); s.appendRow(SESSION_HEAD); s.setFrozenRows(1);
   var t = ss.insertSheet('Sets'); t.appendRow(SET_HEAD); t.setFrozenRows(1);
-  s.getRange('B:B').setNumberFormat('@'); t.getRange('B:B').setNumberFormat('@');
+  s.getRange('C:C').setNumberFormat('@'); t.getRange('C:C').setNumberFormat('@');
   var p = ss.insertSheet('Progress');
-  [['Pain (max per session)', 'L1:L500', 2], ['Top weight (kg)', 'J1:J500', 20], ['Total kg lifted', 'K1:K500', 38]].forEach(function (c) {
-    p.insertChart(p.newChart().asLineChart().addRange(s.getRange('B1:B500')).addRange(s.getRange(c[1]))
-      .setNumHeaders(1).setOption('title', c[0]).setOption('pointSize', 6).setPosition(c[2], 1, 0, 0).build());
+  p.getRange('A1').setValue('Player');
+  p.getRange('B1').setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInRange(ss.getSheetByName('Players').getRange('A2:A100'), true).build());
+  p.getRange('A2:D2').setValues([['Date','Max pain','Top weight kg','Total kg lifted']]);
+  p.getRange('A3').setFormula('=IFERROR(SORT(CHOOSECOLS(FILTER(Sessions!A2:O, Sessions!B2:B=B1), 3, 13, 11, 12), 1, TRUE), "")');
+  [['Pain (max per session)', 'B2:B200', 1], ['Top weight (kg)', 'C2:C200', 19], ['Total kg lifted', 'D2:D200', 37]].forEach(function (c) {
+    p.insertChart(p.newChart().asLineChart().addRange(p.getRange('A2:A200')).addRange(p.getRange(c[1]))
+      .setNumHeaders(1).setOption('title', c[0]).setOption('pointSize', 6).setPosition(c[2], 6, 0, 0).build());
   });
-  newKey();
+  // The single shared code from the first version stops working.
+  PropertiesService.getScriptProperties().deleteProperty('KEY_HASH');
 }
 
-// Run again at any time to cancel the old code and issue a new one.
-function newKey() {
-  var key = Utilities.getUuid().replace(/-/g, '').slice(0, 20);
-  PropertiesService.getScriptProperties().setProperty('KEY_HASH', hash_(key));
-  Logger.log('PLAYER CODE (send privately): ' + key);
+// Type names in the Players tab, then run this. It adds a link to every name without one.
+// To cancel a link, clear that player's Code cell and run this again.
+function makeLinks() {
+  var p = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Players');
+  var rows = p.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (!rows[i][0] || rows[i][1]) continue;
+    var code = Utilities.getUuid().replace(/-/g, '').slice(0, 20);
+    p.getRange(i + 1, 2, 1, 2).setValues([[code, APP + code]]);
+  }
 }
 
-function hash_(text) {
-  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text));
+function playerFor_(code) {
+  if (typeof code !== 'string' || !/^[a-z0-9]{20}$/.test(code)) return '';
+  var rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Players').getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) if (rows[i][1] === code) return String(rows[i][0]);
+  return '';
 }
+
 function reply_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -40,12 +62,12 @@ function doPost(e) {
     var raw = e.postData.contents;
     if (raw.length > 10000) return reply_({ error: 'too-large' });
     var d = JSON.parse(raw);
-    var stored = PropertiesService.getScriptProperties().getProperty('KEY_HASH');
-    if (!stored || typeof d.key !== 'string' || hash_(d.key) !== stored) return reply_({ error: 'bad-key' });
+    var player = playerFor_(d.key);
+    if (!player) return reply_({ error: 'bad-key' });
     var r = d.session;
     if (!/^[a-z0-9-]{8,40}$/.test(r.id) || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !(r.rev > 0) || !Array.isArray(r.sets) || r.sets.length > 30) return reply_({ error: 'invalid' });
     var lock = LockService.getScriptLock(); lock.waitLock(10000);
-    try { save_(r); SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+    try { save_(r, player); SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
     return reply_({ ok: true });
   } catch (err) {
     return reply_({ error: 'failed' });
@@ -53,21 +75,21 @@ function doPost(e) {
 }
 
 // One row per session, replaced on each update, so retries and corrections never duplicate.
-function save_(r) {
+function save_(r, player) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var s = ss.getSheetByName('Sessions'), t = ss.getSheetByName('Sets');
   var rows = s.getDataRange().getValues(), at = -1;
-  for (var i = 1; i < rows.length; i++) if (rows[i][0] === r.id) at = i;
-  if (at > 0 && rows[at][13] >= r.rev) return;
-  var sets = r.sets.map(function (x, i) { return [r.id, r.date, word_(x.id), i + 1, num_(x.weight, 500), num_(x.reps, 50), num_(x.pain, 10)]; });
+  for (var i = 1; i < rows.length; i++) if (rows[i][0] === r.id && rows[i][1] === player) at = i;
+  if (at > 0 && rows[at][14] >= r.rev) return;
+  var sets = r.sets.map(function (x, i) { return [r.id, player, r.date, word_(x.id), i + 1, num_(x.weight, 500), num_(x.reps, 50), num_(x.pain, 10)]; });
   var c = r.check || {};
-  var row = [r.id, r.date, word_(r.status), word_(r.reason), num_(c.pain, 10), word_(c.change), word_(c.recovery), num_(r.stopPain, 10), sets.length,
-    sets.length ? Math.max.apply(null, sets.map(function (x) { return Number(x[4]) || 0; })) : '',
-    sets.reduce(function (a, x) { return a + (Number(x[4]) || 0) * (Number(x[5]) || 0); }, 0),
-    sets.length || r.stopPain >= 0 ? Math.max.apply(null, [num_(r.stopPain, 10) || 0].concat(sets.map(function (x) { return Number(x[6]) || 0; }))) : '',
+  var row = [r.id, player, r.date, word_(r.status), word_(r.reason), num_(c.pain, 10), word_(c.change), word_(c.recovery), num_(r.stopPain, 10), sets.length,
+    sets.length ? Math.max.apply(null, sets.map(function (x) { return Number(x[5]) || 0; })) : '',
+    sets.reduce(function (a, x) { return a + (Number(x[5]) || 0) * (Number(x[6]) || 0); }, 0),
+    sets.length || r.stopPain >= 0 ? Math.max.apply(null, [num_(r.stopPain, 10) || 0].concat(sets.map(function (x) { return Number(x[7]) || 0; }))) : '',
     new Date(), r.rev];
   if (at > 0) s.getRange(at + 1, 1, 1, row.length).setValues([row]); else s.appendRow(row);
   var old = t.getDataRange().getValues();
-  for (var j = old.length - 1; j > 0; j--) if (old[j][0] === r.id) t.deleteRow(j + 1);
+  for (var j = old.length - 1; j > 0; j--) if (old[j][0] === r.id && old[j][1] === player) t.deleteRow(j + 1);
   sets.forEach(function (x) { t.appendRow(x); });
 }
