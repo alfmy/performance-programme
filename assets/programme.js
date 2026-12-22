@@ -25,7 +25,8 @@ day('hsr12','Calf strength','Standing and seated calf raises.','2027-01-07','202
 day('hsr10','Calf strength','Standing and seated calf raises.','2027-01-19','2027-01-21');
 day('hsr8','Calf strength','Standing and seated calf raises.','2027-01-27');
 day('team','Home training 1 + calf raises','Your own calf raises replace the team calf raises today.','2026-12-28');
-day('run','Home training','No individual calf work today.','2026-12-29','2026-12-31');
+day('run','Winter running 1','No individual calf work today.','2026-12-29');
+day('run','Winter running 2','No individual calf work today.','2026-12-31');
 day('club','Team day','No individual calf work. Follow staff instructions.','2027-01-02','2027-01-03','2027-01-04','2027-01-08','2027-01-09','2027-01-12','2027-01-13','2027-01-16','2027-01-20','2027-01-22','2027-01-23','2027-01-28','2027-01-29');
 day('match','Match day','No individual calf work.','2027-01-05','2027-01-10','2027-01-14','2027-01-17','2027-01-24','2027-01-30');
 // The public link integrates the existing club plan without reproducing
