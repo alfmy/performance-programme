@@ -82,3 +82,11 @@ legend{padding:0}
 
 .done-day{text-align:center}.done-day .tick{display:flex;align-items:center;justify-content:center;width:76px;height:76px;margin:6px auto 14px;border-radius:50%;background:var(--good-wash);color:var(--good-ink);font-size:42px;font-weight:800}
 .cell.done{background:var(--good-wash);color:var(--good-ink)}
+.done-day .tick{position:relative;animation:tick-pop .45s cubic-bezier(.2,.9,.3,1.4) both}
+.done-day .tick::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--good-ink);opacity:0;animation:tick-ring .7s ease-out .55s forwards}
+.done-day .tick svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.done-day .tick path{stroke-dasharray:1;animation:tick-draw .4s ease-out .3s both}
+@keyframes tick-pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes tick-draw{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+@keyframes tick-ring{from{transform:scale(1);opacity:.5}to{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.done-day .tick,.done-day .tick::after,.done-day .tick path{animation:none}}
