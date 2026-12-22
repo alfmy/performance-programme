@@ -3,11 +3,12 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
 const p=require('../assets/programme.js');
+const media=require('../assets/media.js');
 const src=fs.readFileSync(require.resolve('../assets/player.js'),'utf8');
 function app(today) {
  const root={innerHTML:''},header={textContent:''};
  const sandbox={
-  Programme:{...p,dateNow:()=>today},
+  Programme:{...p,dateNow:()=>today},ExerciseMedia:media,
   document:{getElementById:id=>id==='app'?root:header,querySelectorAll:()=>[],addEventListener(){}},
   window:{scrollTo(){}}, console, setInterval,clearInterval
  };
@@ -57,4 +58,10 @@ test('initial skeleton has accessible status and is not retained after rendering
  const day=app('2026-12-21');
  assert.doesNotMatch(day.root.innerHTML,/skeleton/);
  assert.match(day.root.innerHTML,/Rest/);
+});
+
+test('player sees static illustrations until a video is explicitly approved',()=>{
+ const day=app('2026-12-22');
+ assert.match(day.root.innerHTML,/assets\/npc\.png/);
+ assert.doesNotMatch(day.root.innerHTML,/Play demonstration|<iframe|youtube/);
 });

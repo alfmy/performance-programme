@@ -42,3 +42,8 @@ html.staff{font-size:100%;--u:1px}
 @media(max-width:680px){.workspace{display:block}.rail{display:grid;grid-template-columns:1fr 1fr;margin-bottom:14px;gap:6px}.rail h2{grid-column:1/-1}.variant{font-size:.93rem;min-height:64px}.panel{padding:16px}.staff-header{padding:21px 17px 22px}.staff-tag{font-size:.72rem}.assignment{grid-template-columns:74px minmax(0,1fr);gap:8px}.assignment .status{grid-column:2;grid-row:auto;max-width:100%;justify-self:start}.metric{padding:11px}.metric b{font-size:1.38rem}.metric span{font-size:.76rem}}
 @media(max-width:360px){.staff-tag{float:none;display:inline-block;margin-top:9px}.summary-grid{grid-template-columns:1fr}.rail{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.tabs{max-width:680px}.tab{font-size:.9rem;padding-inline:8px}
+.media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}
+.media-review .exercise-still{max-height:270px;aspect-ratio:1;max-width:270px;margin:auto}
+@media(max-width:680px){.media-grid{grid-template-columns:1fr}.tab{font-size:.82rem;padding-inline:4px;overflow-wrap:anywhere}}

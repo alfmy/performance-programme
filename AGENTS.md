@@ -21,3 +21,6 @@ Test browser and home-screen offline behavior before release. Never assume simul
 
 ## Evidence and staff preview
 `staff/templates.js` holds versioned generic template drafts and a linked evidence registry. Identify the study population and limitations separately from local prescription settings. Do not claim a clinical template has been signed off merely because its references were checked. `staff/` is a read-only and unauthenticated development preview only; never publish it as an actual private staff workspace. Exclude it from player-only release bundles and offline caches. No player or confidential staff information.
+
+## Exercise media safety and release
+Use stable exercise media IDs plus the shared `assets/media.js` registry. Unreviewed external video candidates belong only in the staff preview; no patient-facing embed, third-party thumbnail, or request until a practitioner has reviewed the exact exercise and the player explicitly selects Play. Do not copy or download YouTube footage. Local approved videos must be permissioned, bounded in size and optionally explicitly cached. Offline must retain the illustration and prescribed wording. Rebuild the worker and test byte-range support after a public asset change. Never package the staff media candidates in the player release.

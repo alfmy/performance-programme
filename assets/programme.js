@@ -41,9 +41,9 @@ const schedule=d=>proposedIdsFor(d).length&&!APPROVED_DATES.includes(d)
  ?['review','Staff review','Your next individual calf session needs staff confirmation. No individual loading is assigned today.']
  :proposedSchedule(d);
 const exercises={
- standing:{name:'Standing calf raise',sets:3,reps:15,intensity:'Effort 7–8/10',tempo:'3 sec up · 3 sec down',rest:150,art:'standing',cue:'Stand on a flat floor. Rise smoothly, as high as staff have agreed. Lower your heels to the floor, no lower.'},
- seated:{name:'Seated calf raise',sets:3,reps:15,intensity:'Effort 7–8/10',tempo:'3 sec up · 3 sec down',rest:150,art:'seated',cue:'Feet on a flat support, knees bent. Raise your heels smoothly. Lower them level with your toes, no lower.'},
- squad:{name:'DB calf raises',sets:3,reps:6,intensity:'70% · club-agreed load',tempo:'3 sec down · 1 sec up',rest:90,art:'standing',cue:'Complete the club calf raises once only, on a flat surface. Use the load and range agreed by staff.'}
+ standing:{name:'Standing calf raise',sets:3,reps:15,intensity:'Effort 7–8/10',tempo:'3 sec up · 3 sec down',rest:150,art:'standing',mediaId:'calf-standing-floor',cue:'Stand on a flat floor. Rise smoothly, as high as staff have agreed. Lower your heels to the floor, no lower.'},
+ seated:{name:'Seated calf raise',sets:3,reps:15,intensity:'Effort 7–8/10',tempo:'3 sec up · 3 sec down',rest:150,art:'seated',mediaId:'calf-seated-floor',cue:'Feet on a flat support, knees bent. Raise your heels smoothly. Lower them level with your toes, no lower.'},
+ squad:{name:'DB calf raises',sets:3,reps:6,intensity:'70% · club-agreed load',tempo:'3 sec down · 1 sec up',rest:90,art:'standing',mediaId:'calf-standing-floor',cue:'Complete the club calf raises once only, on a flat surface. Use the load and range agreed by staff.'}
 };
 const BLOCKS={hsr:['standing','seated'],hsr12:['standing12','seated12'],hsr10:['standing10','seated10'],hsr8:['standing8','seated8'],team:['standing','seated']};
 for(const [n,sets,reps] of [['12',3,12],['10',3,10],['8',4,8]])for(const k of ['standing','seated'])exercises[k+n]={...exercises[k],sets,reps};

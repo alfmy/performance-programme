@@ -3,7 +3,7 @@
   const lib=globalThis.TemplateLibrary, programme=globalThis.Programme;
   const root=document.getElementById('view');
   if(!lib||!programme||!root)return;
-  let active='library',chosen='insertional';
+  let active=document.documentElement?.dataset?.initialView==='media'?'media':'library',chosen='insertional';
   const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
   const panel=(name,body)=>'<section class="panel"><h3>'+esc(name)+'</h3>'+body+'</section>';
   const list=a=>'<ul class="plain-list">'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
@@ -36,14 +36,22 @@
     '<div class="review-cols">'+assignmentCard(approved,'December · approved','Fixed dates. Individual HSR replaces club calf work on 28 December.')+assignmentCard(drafts,'January · review required','Staff must review individual dates, progressions and match load before assigning. These are not available to the player.')+'</div>'+
     panel('Confirmed fixtures',list(programme.MATCHES.filter(d=>d.startsWith('2027-01')).map(d=>programme.fmt(d,{weekday:'short',day:'numeric',month:'short'}))));
   }
+  function mediaView(){
+    const m=globalThis.ExerciseMedia,candidates=globalThis.MediaCandidates||[];
+    if(!m)return panel('Exercise media','<p>Media library unavailable.</p>');
+    return '<section class="panel"><div class="topline"><h2>Exercise media</h2><span class="status draft">Staff review</span></div><p>Preview external demonstrations without assigning them to a player. The player app uses the current illustrations until a video is explicitly approved.</p><p class="muted">Confirm exercise variation, equipment, range and movement quality. Videos are not prescriptions. YouTube requires an internet connection; it is loaded only when you tap play.</p></section><div class="media-grid">'+candidates.map(c=>{
+      const e=m.forExercise(c.exercise);
+      return '<section class="panel media-review"><div class="topline"><h3>'+esc(e.title)+'</h3><span class="status">Approval pending</span></div><p class="muted">'+esc(c.publisher)+' · '+esc(c.title)+'</p>'+m.renderPreview(c,m.art(e.art,'../'),'../')+'<p class="muted">'+esc(c.note)+'</p><p class="note"><strong>Player media:</strong> Current illustration</p></section>';
+    }).join('')+'</div><section class="panel"><h3>Future club video</h3><p>Use a short clinician-reviewed MP4 or WebM, filmed with permission. The library supports local video and animation, with optional offline caching. Nothing can be uploaded or approved in this read-only preview.</p></section>';
+  }
   function render(focus){
     document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-current',x.dataset.view===active?'page':'false'));
-    root.innerHTML=active==='library'?libraryView():reviewView();
+    root.innerHTML=active==='library'?libraryView():active==='review'?reviewView():mediaView();
     if(focus){const target=root.querySelector('[data-template="'+chosen+'"]');if(target)target.focus();}
   }
   document.addEventListener('click',e=>{
     const nav=e.target.closest('button[data-view]'),template=e.target.closest('button[data-template]');
-    if(nav&&['library','review'].includes(nav.dataset.view)){active=nav.dataset.view;render();}
+    if(nav&&['library','review','media'].includes(nav.dataset.view)){active=nav.dataset.view;render();}
     if(template&&Object.hasOwn(lib.templates,template.dataset.template)){active='library';chosen=template.dataset.template;render(true);}
   });
   render();
