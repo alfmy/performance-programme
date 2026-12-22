@@ -43,6 +43,14 @@ document.addEventListener('submit',e=>{
 });
 window.addEventListener('online',send);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')send()});
+// A personal link ends in #k=CODE. The part after # is never sent to the web server.
+function fromLink(){
+ const m=/[#&]k=([A-Za-z0-9]{8,64})(?:&|$)/.exec(globalThis.location?.hash||'');
+ if(!m)return;
+ key=m[1];rejected=false;write('pp-key',key);
+}
+window.addEventListener('hashchange',()=>{fromLink();send()});
+fromLink();
 document.getElementById('savePanel').hidden=false;
 send();
 })();
