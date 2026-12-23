@@ -96,7 +96,7 @@ test('insertional stage 2 and agreed safety rules are visible before loading',()
  assert.match(day.root.innerHTML,/No heel drops or calf stretching/);
  assert.match(day.root.innerHTML,/Stop and contact staff/);
  day.run("goto('today','2026-12-28')");
- assert.match(day.root.innerHTML,/staff have cleared you/);
+ assert.match(day.root.innerHTML,/Staff need to clear you first/);
  day.run("goto('today')");
  day.run("startSession();session.pain=6;render()");
  assert.match(day.root.innerHTML,/Pain 6\/10 is above your 5\/10 limit/);
@@ -140,4 +140,24 @@ test('another personal link does not inherit the day',()=>{
  const store={'pp-key':'"one"'};phone(store).run(finish);
  store['pp-key']='"two"';
  assert.match(phone(store).root.innerHTML,/Start check-in/);
+});
+
+test('28 December cannot be started until staff clear the player',()=>{
+ const day=app('2026-12-28');
+ assert.match(day.root.innerHTML,/Staff need to clear you first/);
+ assert.match(day.root.innerHTML,/3 × 15/);
+ assert.doesNotMatch(day.root.innerHTML,/Start check-in/);
+ day.run("startSession()");
+ assert.equal(day.run('session'),null);
+ assert.equal(day.run("record('2026-12-28')"),null);
+ assert.match(day.run("cell('2026-12-28')"),/Calf if OK/);
+ for(const date of ['2026-12-22','2026-12-24','2026-12-26'])assert.match(app(date).root.innerHTML,/Start check-in/);
+});
+test('once cleared, 28 December starts like any other session',()=>{
+ const root={innerHTML:''},header={textContent:''};
+ const sandbox={Programme:{...p,dateNow:()=>'2026-12-28',needsClearance:d=>p.needsClearance(d,['2026-12-28'])},ExerciseMedia:media,
+  document:{getElementById:id=>id==='app'?root:header,querySelectorAll:()=>[],addEventListener(){}},window:{scrollTo(){}},console,setInterval,clearInterval};
+ vm.createContext(sandbox);vm.runInContext(src,sandbox);
+ assert.match(root.innerHTML,/Start check-in/);
+ assert.doesNotMatch(root.innerHTML,/clear you first/);
 });
