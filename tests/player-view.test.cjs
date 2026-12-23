@@ -168,3 +168,27 @@ test('the bottom bar sits outside the only scrolling area',()=>{
  assert.match(css,/html\.pl body\{position:fixed;inset:0/);
  assert.doesNotMatch(src,/window\.scrollTo/);
 });
+test('the bottom bar gives way only during a check-in or session, which can always be left and resumed',()=>{
+ const day=app('2026-12-24');
+ assert.equal(day.run('inSession()'),false);
+ day.run("check={};checkStep=0;screen='check';render()");
+ assert.equal(day.run('inSession()'),true);
+ assert.match(day.root.innerHTML,/>Cancel</);
+ day.run("startSession()");
+ assert.equal(day.run('inSession()'),true);
+ assert.match(day.root.innerHTML,/class="dock"><button class="primary" data-action="log"/);
+ assert.match(day.root.innerHTML,/data-nav="today"[^>]*>‹ Today/);
+ day.run("session.weight='20';session.pain=2;logSet()");
+ assert.match(day.root.innerHTML,/<h2>Rest<\/h2>/);
+ assert.match(day.root.innerHTML,/‹ Today/);
+ day.run("goto('today')");
+ assert.equal(day.run('inSession()'),false);
+ assert.match(day.root.innerHTML,/Continue session/);
+ assert.equal(day.run('session.sets.length'),1);
+ day.run("screen='workout';runTimer();render();clearTimer();session.pain=7;remaining=0;render()");
+ assert.doesNotMatch(day.root.innerHTML,/‹ Today/);
+ day.run("showHold(false,'pain-ceiling')");
+ assert.equal(day.run('inSession()'),false);
+ day.run("goto('calendar')");
+ assert.equal(day.run('inSession()'),false);
+});
