@@ -15,7 +15,7 @@ function confirm(k){confirmed=k;write('pp-saved',k)}
 function label(){
  const el=document.getElementById('saveStatus');if(!el)return;
  const n=Object.keys(queue).length;
- el.textContent=!key?'Not saving: enter your code':rejected?'Code not accepted: contact Performance staff':n?(busy?'Sending to staff…':'Waiting to send to staff'):confirmed===key?'Saved for staff':'Nothing to send yet';
+ el.textContent=!key?'Not saving: enter your code':rejected?'Code not accepted: message Performance':n?(busy?'Sending to staff…':'Waiting to send to staff'):confirmed===key?'Saved for staff':'Nothing to send yet';
  document.getElementById('saveForm').hidden=!!key&&!rejected;
 }
 async function send(){
