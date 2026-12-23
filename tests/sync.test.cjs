@@ -42,3 +42,15 @@ test('sessions confirmed before this version still show as saved, unsent ones do
  const unsent=phone({'pp-day':day,'pp-queue':JSON.stringify({'2026-12-22-abcdefgh':{k:A,id:'2026-12-22-abcdefgh'}})},()=>{throw Error('offline')});await settle();
  assert.equal(unsent.status(),'Waiting to send to staff');
 });
+test('a session saved under a mistyped code is sent once the right code is entered',async()=>{
+ const store={},got=[];
+ const reply=m=>m.key===B?(got.push(m.session.status),{ok:true}):{error:'bad-key'};
+ phone(store,reply,'#k='+A).save({status:'held',reason:'urgent-symptoms',sets:[]});await settle();
+ const right=phone(store,reply,'#k='+B);await settle();await settle();
+ assert.deepEqual(got,['held']);assert.equal(right.status(),'Saved for staff');
+});
+test('a cancelled link that once worked never passes its sessions to the next link',async()=>{
+ const store={'pp-known':JSON.stringify([A]),'pp-queue':JSON.stringify({'2026-12-22-abcdefgh':{k:A,id:'2026-12-22-abcdefgh',status:'done'}})},got=[];
+ phone(store,m=>m.key===B?(got.push(1),{ok:true}):{error:'bad-key'},'#k='+B);await settle();await settle();
+ assert.equal(got.length,0);
+});

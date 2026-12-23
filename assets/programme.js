@@ -44,6 +44,17 @@ const APPROVED_DATES=Object.freeze(['2026-12-22','2026-12-24','2026-12-26','2026
 const CLEARANCE_DATES=Object.freeze(['2026-12-28']);
 const CLEARED_DATES=Object.freeze([]);
 const needsClearance=(d,cleared=CLEARED_DATES)=>CLEARANCE_DATES.includes(d)&&!cleared.includes(d);
+// Only an urgent answer (sudden severe pain, a pop, loss of push-off) locks later sessions on that phone.
+// After any other stop the next check-in decides: practitioner decision, 23 December 2026.
+// To release one, add that session's ID here (Session ID column in the private sheet).
+// IDs are random, so a release affects only that player's session.
+const RELEASED_HOLDS=Object.freeze([]);
+const isHold=r=>r?.status==='held'&&!!r.urgent;
+const stoppedEarly=r=>!!r&&!r.urgent&&(r.status==='held'||r.stopPain>PAIN_CEILING);
+// holds: {sessionId:{date,urgent}}. Returns the earliest unreleased one up to and including date d.
+function holdBefore(d,holds,released=RELEASED_HOLDS){
+ return Object.entries(holds||{}).filter(([id,h])=>h.date<=d&&!released.includes(id)).map(([id,h])=>({id,...h})).sort((a,b)=>a.date<b.date?-1:1)[0]||null;
+}
 const proposedSchedule=d=>plan[d]||['pending','Awaiting schedule','Staff will confirm your next dates. No additional Achilles session is assigned.'];
 const proposedIdsFor=d=>BLOCKS[proposedSchedule(d)[0]]||[];
 const schedule=d=>proposedIdsFor(d).length&&!APPROVED_DATES.includes(d)
@@ -79,7 +90,7 @@ for(const x of Object.values(exercises))Object.freeze(x);
 for(const value of Object.values(plan))Object.freeze(value);
 for(const value of Object.values(BLOCKS))Object.freeze(value);
 const api=Object.freeze({PAIN_CEILING,ACTIVE_STAGE,STAGE_NAMES,start,end,dateNow,dates:Object.freeze(dates),fmt,md,home:Object.freeze(home),
-schedule,proposedSchedule,proposedIdsFor,exercises:Object.freeze(exercises),idsFor,isAssigned,needsClearance,assess,evaluate,APPROVED_DATES,MATCHES:Object.freeze(MATCHES)});
+schedule,proposedSchedule,proposedIdsFor,exercises:Object.freeze(exercises),idsFor,isAssigned,needsClearance,isHold,stoppedEarly,holdBefore,assess,evaluate,APPROVED_DATES,MATCHES:Object.freeze(MATCHES)});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else globalThis.Programme=api;
 })();

@@ -9,9 +9,13 @@ let key=read('pp-key',''),queue=read('pp-queue',{}),busy=false,again=false,rejec
 const ids={},last={};
 // "Saved for staff" is shown only once the sheet has confirmed a session for this link.
 let confirmed=read('pp-saved','');
+// Codes the sheet has accepted from this phone.
+const known=read('pp-known',confirmed?[confirmed]:[]);
+// Another open tab may have added sessions: change only our own entry.
+function store(id,item){const q=read('pp-queue',{});if(item)q[id]=item;else delete q[id];write('pp-queue',q)}
 // Sessions confirmed before this marker existed: they carry an id and have left the queue.
 function sentBefore(){const d=read('pp-day',null);return !!key&&d?.owner===key&&Object.values(d.records||{}).some(r=>r?.id&&!queue[r.id])}
-function confirm(k){confirmed=k;write('pp-saved',k)}
+function confirm(k){confirmed=k;write('pp-saved',k);if(!known.includes(k)){known.push(k);write('pp-known',known)}}
 function label(){
  const el=document.getElementById('saveStatus');if(!el)return;
  const n=Object.keys(queue).length;
@@ -33,10 +37,12 @@ async function send(){
    out=await res.json()}finally{clearTimeout(limit)}
    // A cancelled link's leftovers are dropped so they never block the current one.
    const stale=out.error==='bad-key'&&used!==key;
+   // A code that never worked was mistyped, so its session belongs to the code entered since.
+   if(stale&&!known.includes(used)){if(queue[id]===item){queue[id]={...item,k:key};store(id,queue[id]);again=true}continue}
    rejected=out.error==='bad-key'&&!stale;
    if(!out.ok&&!stale)break;
    if(out.ok&&used===key)confirm(key);
-   if(queue[id]===item){delete queue[id];write('pp-queue',queue)}
+   if(queue[id]===item){delete queue[id];store(id)}
   }
  }catch{}
  busy=false;
@@ -52,7 +58,7 @@ globalThis.Sync={save(date,r){
  const id=r.id||ids[date]||(ids[date]=date+'-'+Math.random().toString(36).slice(2,10));
  r.id=id;
  queue[id]={k:key||undefined,id,date,rev:Date.now(),status:r.status,reason:r.reason||'',check:r.check||{},stopPain:r.stopPain??null,sets:r.sets||[]};
- write('pp-queue',queue);send();
+ store(id,queue[id]);send();
 }};
 document.addEventListener('submit',e=>{
  if(e.target.id!=='saveForm')return;
