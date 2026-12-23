@@ -109,3 +109,13 @@ button,summary,.choice,.bottom,.hero{-webkit-user-select:none;user-select:none}
 :is(.day,.choice,.how summary):active{opacity:.7}
 @media(prefers-reduced-motion:reduce){.primary,.secondary,.bottom button,.options button,.cell,.day,.choice{transition:none}:is(.primary,.secondary,.bottom button,.options button,.cell):active:not(:disabled){transform:none;opacity:.8}}
 @media print{html.pl,html.pl body,#scroller{position:static;height:auto;overflow:visible}}
+
+/* During a check-in or session the bottom bar gives way to the task, and the set button stays in reach. */
+.in-session .bottom{display:none}
+.in-session #scroller{scroll-padding-bottom:96px}
+.in-session #scroller main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.in-session .card:has(.dock){overflow:visible}
+.dock{position:sticky;bottom:0;z-index:2;margin:0 -20px;padding:10px 20px max(12px,env(safe-area-inset-bottom));background:var(--card)}
+.dock .primary{margin-top:0}
+.leave{display:block;margin:-10px 0 0}
+@media(min-width:640px){.dock{margin:0 -22px;padding-left:22px;padding-right:22px}}
