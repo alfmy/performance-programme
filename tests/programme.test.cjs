@@ -42,3 +42,9 @@ test('adaptive reasons are explicit and urgent signs take precedence',()=>{
  assert.deepEqual(p.assess(date,{red:'yes'}),{decision:'urgent',reason:'urgent-symptoms'});
  assert.equal(p.assess('2026-12-25',good).reason,'unassigned');
 });
+test('a session awaiting clearance never evaluates to go',()=>{
+ assert.equal(p.needsClearance('2026-12-28'),true);
+ assert.equal(p.needsClearance('2026-12-28',['2026-12-28']),false);
+ for(const date of ['2026-12-22','2026-12-24','2026-12-26'])assert.equal(p.needsClearance(date),false);
+ assert.deepEqual(p.assess('2026-12-28',good),{decision:'incomplete',reason:'needs-clearance'});
+});

@@ -39,6 +39,11 @@ const home={
 // Proposed later sessions remain visible to staff in this data model, never executable
 // by the player until the clinician explicitly approves their date and prescription.
 const APPROVED_DATES=Object.freeze(['2026-12-22','2026-12-24','2026-12-26','2026-12-28']);
+// Approved sessions that stay locked until staff clear the player.
+// To clear one, add its date to CLEARED_DATES. Every personal link shares this plan.
+const CLEARANCE_DATES=Object.freeze(['2026-12-28']);
+const CLEARED_DATES=Object.freeze([]);
+const needsClearance=(d,cleared=CLEARED_DATES)=>CLEARANCE_DATES.includes(d)&&!cleared.includes(d);
 const proposedSchedule=d=>plan[d]||['pending','Awaiting schedule','Staff will confirm your next dates. No additional Achilles session is assigned.'];
 const proposedIdsFor=d=>BLOCKS[proposedSchedule(d)[0]]||[];
 const schedule=d=>proposedIdsFor(d).length&&!APPROVED_DATES.includes(d)
@@ -57,6 +62,7 @@ const isAssigned=d=>idsFor(d).length>0;
 function assess(d,c){
  const older=dates.some(x=>x<d&&isAssigned(x));
  if(!isAssigned(d))return {decision:'incomplete',reason:'unassigned'};
+ if(needsClearance(d))return {decision:'incomplete',reason:'needs-clearance'};
  if(c.red==='yes')return {decision:'urgent',reason:'urgent-symptoms'};
  if(!Number.isInteger(c.pain)||c.pain<0||c.pain>10||
  !['same','worse','unsure','walking-pain'].includes(c.change)||c.red!=='no'||
@@ -73,7 +79,7 @@ for(const x of Object.values(exercises))Object.freeze(x);
 for(const value of Object.values(plan))Object.freeze(value);
 for(const value of Object.values(BLOCKS))Object.freeze(value);
 const api=Object.freeze({PAIN_CEILING,ACTIVE_STAGE,STAGE_NAMES,start,end,dateNow,dates:Object.freeze(dates),fmt,md,home:Object.freeze(home),
-schedule,proposedSchedule,proposedIdsFor,exercises:Object.freeze(exercises),idsFor,isAssigned,assess,evaluate,APPROVED_DATES,MATCHES:Object.freeze(MATCHES)});
+schedule,proposedSchedule,proposedIdsFor,exercises:Object.freeze(exercises),idsFor,isAssigned,needsClearance,assess,evaluate,APPROVED_DATES,MATCHES:Object.freeze(MATCHES)});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else globalThis.Programme=api;
 })();

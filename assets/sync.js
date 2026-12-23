@@ -7,10 +7,15 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let key=read('pp-key',''),queue=read('pp-queue',{}),busy=false,again=false,rejected=false,retry=null,wait=15000;
 const ids={},last={};
+// "Saved for staff" is shown only once the sheet has confirmed a session for this link.
+let confirmed=read('pp-saved','');
+// Sessions confirmed before this marker existed: they carry an id and have left the queue.
+function sentBefore(){const d=read('pp-day',null);return !!key&&d?.owner===key&&Object.values(d.records||{}).some(r=>r?.id&&!queue[r.id])}
+function confirm(k){confirmed=k;write('pp-saved',k)}
 function label(){
  const el=document.getElementById('saveStatus');if(!el)return;
  const n=Object.keys(queue).length;
- el.textContent=!key?'Not saving: enter your code':rejected?'Code not accepted: contact staff':n?(busy?'Sending to staff…':'Waiting to send to staff'):'Saved for staff';
+ el.textContent=!key?'Not saving: enter your code':rejected?'Code not accepted: contact staff':n?(busy?'Sending to staff…':'Waiting to send to staff'):confirmed===key?'Saved for staff':'Nothing to send yet';
  document.getElementById('saveForm').hidden=!!key&&!rejected;
 }
 async function send(){
@@ -30,6 +35,7 @@ async function send(){
    const stale=out.error==='bad-key'&&used!==key;
    rejected=out.error==='bad-key'&&!stale;
    if(!out.ok&&!stale)break;
+   if(out.ok&&used===key)confirm(key);
    if(queue[id]===item){delete queue[id];write('pp-queue',queue)}
   }
  }catch{}
@@ -63,6 +69,7 @@ function fromLink(){
 }
 window.addEventListener('hashchange',()=>{fromLink();send()});
 fromLink();
+if(confirmed!==key&&sentBefore())confirm(key);
 document.getElementById('savePanel').hidden=false;
 send();
 })();
