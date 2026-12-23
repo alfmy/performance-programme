@@ -126,15 +126,20 @@ button,summary,.choice,.bottom,.hero{-webkit-user-select:none;user-select:none}
 html.pl{--safe:env(safe-area-inset-bottom,0px)}
 .bottom{padding:6px 12px max(8px,calc(var(--safe) - 14px))}
 .bottom button{min-height:52px;padding:6px;gap:2px;font-size:.86rem}
-/* Calendar and Progress need the space more than the title. */
-.compact .hero{padding-bottom:36px}
-.compact .hero .intro{display:none}
-.compact .hero .hero-in .hello{font-size:1.15rem}
-.compact .hero .top{margin-bottom:4px}
+/* One header height on every tab, so nothing jumps when switching. */
+html.pl:not(.focused-session) .hero{padding-bottom:36px}
+html.pl:not(.focused-session) .hero .top{margin-bottom:4px}
+html.pl:not(.focused-session) .hero .hero-in .hello{font-size:1.15rem;display:inline}
+html.pl:not(.focused-session) .hero .intro{display:inline;margin:0 0 0 8px}
 .note{background:var(--hover);border-radius:12px;padding:12px 14px;margin:12px 0 0;font-size:.94rem}
-#app.from-right{animation:slide-in .18s ease-out;--from:24px}
-#app.from-left{animation:slide-in .18s ease-out;--from:-24px}
-@keyframes slide-in{from{transform:translateX(var(--from));opacity:.4}}
-@media(prefers-reduced-motion:reduce){#app.from-right,#app.from-left{animation:none}}
+/* Tab slide: both tabs are moved by the graphics layer only, with no layout work per frame. */
+.scroll-body{position:relative}
+#scroller{touch-action:pan-y pinch-zoom}
+/* A touch that lands mid-slide belongs to the area, not to a page about to be replaced. */
+#app.sliding,.next-tab{will-change:transform}
+#app.sliding{pointer-events:none}
+.next-tab{position:absolute;left:0;right:0;pointer-events:none}
+#scroller main.next-tab{margin:0 auto}
+.settling{transition:transform var(--ms,220ms) cubic-bezier(.22,.7,.25,1)}
 .note p{margin:6px 0 0}
 div.note{margin-bottom:12px}

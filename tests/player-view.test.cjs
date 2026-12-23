@@ -62,7 +62,7 @@ test('initial skeleton has accessible status and is not retained after rendering
 
 test('player sees static illustrations until a video is explicitly approved',()=>{
  const day=app('2026-12-22');
- assert.match(day.root.innerHTML,/assets\/npc\.png/);
+ assert.match(day.root.innerHTML,/assets\/npc\.webp/);
  assert.doesNotMatch(day.root.innerHTML,/Play demonstration|<iframe|youtube/);
 });
 

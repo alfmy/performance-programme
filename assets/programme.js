@@ -3,9 +3,11 @@
 const PAIN_CEILING=5;
 const ACTIVE_STAGE=2;
 const STAGE_NAMES=Object.freeze(["Pain relief & isometrics","Heavy slow resistance","Energy storage & plyometrics","Return to sport & range"]);
-const start='2026-12-21', end='2027-01-31', dateNow=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const start='2026-12-21', end='2027-01-31', clock=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}),dateNow=()=>clock.format(new Date());
 const offset=(d,n)=>{let x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
-const fmt=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{...o,timeZone:'UTC'});
+// Building a formatter is slow; the calendar needs dozens of dates, so each kind is built once.
+const formats={};
+const fmt=(d,o)=>(formats[JSON.stringify(o)]??=new Intl.DateTimeFormat('en-GB',{...o,timeZone:'UTC'})).format(new Date(d+'T12:00:00Z'));
 const dates=Array.from({length:42},(_,i)=>offset(start,i));
 // Match days drive the MD label. Heavy calf work sits no later than MD-3.
 const MATCHES=['2026-12-20','2027-01-05','2027-01-10','2027-01-14','2027-01-17','2027-01-24','2027-01-30'];

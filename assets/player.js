@@ -10,8 +10,8 @@ const app=document.getElementById('app');
 function toTop(){const s=document.getElementById('scroller');if(s)s.scrollTop=0}
 function now(){return dateNow()}
 let shownDay=now();
-function newDay(){if(now()===shownDay)return false;shownDay=now();clearTimer();page='today';screen='day';selected=shownDay;check={};render();toTop();return true}
-globalThis.canAutoUpdate=()=>screen==='day'&&records[now()]?.status!=='started';
+function newDay(){if(now()===shownDay)return false;resetSlide();shownDay=now();clearTimer();page='today';screen='day';selected=shownDay;check={};render();toTop();return true}
+globalThis.canAutoUpdate=()=>!slide&&!swipe?.on&&screen==='day'&&records[now()]?.status!=='started';
 // The day is kept on this phone, so a finished or stopped session stays closed and an unfinished one resumes.
 function owner(){try{return JSON.parse(globalThis.localStorage.getItem('pp-key'))||''}catch{return ''}}
 const OWNER=owner();
@@ -42,7 +42,7 @@ function summary(d){const r=record(d);return r?.status==='done'?'Completed':r?.s
 function status(d){const [k]=schedule(d);return isAssigned(d)?summary(d):k==='pending'?'Not assigned':k==='review'?'Review':'No Achilles session'}
 function card(s){return '<section class="card">'+s+'</section>'}
 function dateRow(d){let [k,t]=schedule(d);const quiet=!isAssigned(d)&&k!=='review';return '<button class="day'+(quiet?' quiet':'')+'" data-date="'+d+'" '+(d===now()?'aria-current="date"':'')+'><span class="datebox">'+fmt(d,{month:'short'}).toUpperCase()+'<b>'+fmt(d,{day:'numeric'})+'</b></span><span class="daytext"><b>'+t+'</b>'+(quiet?(md(d)?'<small>'+md(d)+'</small>':''):'<small>'+status(d)+'</small>')+'</span><span class="chevron" aria-hidden="true">›</span></button>'}
-function art(a){return '<div class="npc '+a+'" role="img" aria-label="Illustrative exercise setup"><img src="assets/npc.png" alt=""></div>'}
+function art(a){return '<div class="npc '+a+'" role="img" aria-label="Illustrative exercise setup"><img src="assets/npc.webp" alt=""></div>'}
 function dose(x){return '<p class="dose"><b>'+x.sets+' × '+x.reps+'</b> · '+x.tempo+'<br>Rest '+timeFormat(x.rest)+' · '+x.intensity+'</p>'}
 function howTo(id,label){const x=exercises[id],fallback=art(x.art),media=globalThis.ExerciseMedia?.renderApproved(x.mediaId,fallback)||fallback;return '<details class="how"><summary><span class="thumb">'+art(x.art)+'</span><span class="howname"><b>'+label+'</b><small>How to do it</small></span><span class="chevron" aria-hidden="true">›</span></summary>'+media+'<p class="instruction">'+x.cue+'</p><p class="small">Use your agreed weight. Effort is how hard it feels, not pain. Never train to failure.</p></details>'}
 function planCard(ids){const list=ids.map(id=>exercises[id]),same=list.every(x=>dose(x)===dose(list[0]));
@@ -117,19 +117,81 @@ function progressView(){const rows=Object.entries(records);return card('<h2>Sess
 function completion(){const r=records[selected];return card('<div class="done-day"><span class="tick" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-18" pathLength="1"/></svg></span></div><div class="success"><h2>Session complete</h2><p>All sets done.'+(r.sets.some(x=>x.reps<exercises[x.id].reps)?' Some had fewer reps than planned, so message Alfie on WhatsApp.':'')+'</p></div><div class="divider"></div>'+session.ids.map(id=>'<h3>'+exercises[id].name+'</h3>'+r.sets.filter(x=>x.id===id).map((x,i)=>'<div class="spec"><span>Set '+(i+1)+'</span><b>'+escape(x.weight)+' kg · '+x.reps+(x.reps<exercises[id].reps?' of '+exercises[id].reps:'')+' reps</b></div>').join('')).join('<div class="divider"></div>')+'<p class="muted">Tomorrow morning, check your heel pain and stiffness. If either is worse than usual, message Alfie on WhatsApp before further loading.</p><button class="primary" data-nav="today">Back to today</button>'+undoButton()+'<p class="small">'+(globalThis.SAVE_URL?'Check the save status at the top of the screen.':'Nothing has been sent to staff. Share a session summary with staff using your agreed communication channel, if requested.')+'</p>')}
 // The bottom bar gives way to the task during a check-in or session. Never hide it on any other screen.
 function inSession(){return page==='today'&&current()&&(screen==='check'||(screen==='workout'&&session?.date===selected))}
-function render(){if(records[selected])globalThis.Sync?.save(selected,records[selected]);persist();document.getElementById('headerDate').textContent=fmt(now(),{day:'numeric',month:'short'});document.querySelectorAll('.bottom button').forEach(b=>b.setAttribute('aria-current',page===b.dataset.nav&&(page!=='today'||current())?'page':'false'));let s=page==='calendar'?calendar():page==='progress'?progressView():screen==='check'?checkView():screen==='held'||screen==='urgent'?holdView(screen==='urgent'):screen==='workout'?workout():screen==='complete'?completion():dayView();app.removeAttribute?.('aria-busy');app.innerHTML=s+((page!=='today'||screen!=='day')?'':'<p class="foot">'+(globalThis.SAVE_URL?'Your answers and sets go to Performance staff. Questions? Message Alfie on WhatsApp.':'Nothing is saved yet. Message Alfie on WhatsApp after your session.')+'</p>');document.documentElement?.classList?.toggle('focused-session',page==='today'&&['check','workout','held','urgent','complete'].includes(screen));document.documentElement?.classList?.toggle('in-session',inSession());document.documentElement?.classList?.toggle('compact',page!=='today')}
-// Swipe between the three tabs. Off during a check-in or session, and at the screen edges, which phones use for "back".
-const PAGES=['today','calendar','progress'],EDGE=30;
-let swipe=null;
-function swipeStart(e,width){const t=e.touches[0];swipe=e.touches.length===1&&!inSession()&&!(globalThis.visualViewport?.scale>1.01)&&t.clientX>EDGE&&t.clientX<width-EDGE&&!e.target?.closest?.('input,select,textarea,video,iframe')?{x:t.clientX,y:t.clientY,at:Date.now()}:null}
-function swipeEnd(e){const s=swipe,t=e.changedTouches[0];swipe=null;if(!s||!t||inSession())return;
- const dx=t.clientX-s.x,dy=t.clientY-s.y;if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy)||Date.now()-s.at>700)return;
- if(newDay())return;const next=PAGES[PAGES.indexOf(page)+(dx<0?1:-1)];if(!next)return;
- goto(next);app.classList?.remove('from-left','from-right');void app.offsetWidth;app.classList?.add(dx<0?'from-right':'from-left')}
-(area=>{if(!area?.addEventListener)return;
- area.addEventListener('touchstart',e=>swipeStart(e,globalThis.innerWidth),{passive:true});
- area.addEventListener('touchend',swipeEnd,{passive:true});area.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
- app.addEventListener?.('animationend',()=>app.classList.remove('from-left','from-right'))})(document.getElementById('scroller'))
+function view(){const s=page==='calendar'?calendar():page==='progress'?progressView():screen==='check'?checkView():screen==='held'||screen==='urgent'?holdView(screen==='urgent'):screen==='workout'?workout():screen==='complete'?completion():dayView();return s+((page!=='today'||screen!=='day')?'':'<p class="foot">'+(globalThis.SAVE_URL?'Your answers and sets go to Performance staff. Questions? Message Alfie on WhatsApp.':'Nothing is saved yet. Message Alfie on WhatsApp after your session.')+'</p>');}
+// `ready` is the next tab, already built beside this one; reusing it avoids a flash when it arrives.
+let ready=null;
+function render(){if(records[selected])globalThis.Sync?.save(selected,records[selected]);persist();document.getElementById('headerDate').textContent=fmt(now(),{day:'numeric',month:'short'});document.querySelectorAll('.bottom button').forEach(b=>b.setAttribute('aria-current',page===b.dataset.nav&&(page!=='today'||current())?'page':'false'));const s=view();app.removeAttribute?.('aria-busy');if(ready?.html===s)app.replaceChildren(...ready.el.childNodes);else app.innerHTML=s;document.documentElement?.classList?.toggle('focused-session',page==='today'&&['check','workout','held','urgent','complete'].includes(screen));document.documentElement?.classList?.toggle('in-session',inSession())}
+// Tabs slide side by side: the next one is built beside the current one, follows the finger, then settles.
+// Swiping is off during a check-in or session, and at the screen edges, which phones use for "back".
+const PAGES=['today','calendar','progress'],EDGE=30,scroller=document.getElementById('scroller');
+const still=()=>!!globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
+const canSlide=()=>!!scroller?.appendChild&&!!app.after&&!still();
+let swipe=null,slide=null,spring=null;
+// Put the page straight at once: a new day, the app going to the background, or a second finger.
+function resetSlide(){swipe=null;closeSlide(false);clearTimeout(spring);app.classList?.remove('settling');if(app.style?.transform)app.style.transform=''}
+// What a tab will show, without changing anything on screen.
+function peek(p){const keep=[page,selected,screen];page=p;screen='day';if(p==='today')selected=now();try{return view()}finally{[page,selected,screen]=keep}}
+function place(x){slide.x=x;app.style.transform='translate3d('+x+'px,0,0)';slide.el.style.transform='translate3d('+(x+slide.dir*slide.width)+'px,0,0)'}
+function openSlide(to){
+ const dir=PAGES.indexOf(to)>PAGES.indexOf(page)?1:-1,el=document.createElement('main'),html=peek(to),width=scroller.clientWidth;
+ el.className='next-tab';el.setAttribute('aria-hidden','true');el.innerHTML=html;
+ // Line the next tab up with the header as it is now, or with the top of the screen once that has scrolled away.
+ const top=scroller.scrollTop,shift=Math.max(0,top-app.offsetTop);
+ el.style.top=app.offsetTop+shift+'px';slide={to,dir,el,html,width,x:0,keepTop:Math.min(top,app.offsetTop)};
+ app.classList.add('sliding');app.after(el);place(0);
+}
+function closeSlide(done){
+ if(!slide)return;const s=slide;slide=null;clearTimeout(s.timer);
+ if(done){ready=s;try{goto(s.to)}finally{ready=null}}
+ s.el.remove();app.classList.remove('sliding','settling');app.style.transform='';
+ if(done&&s.keepTop>1){app.style.minHeight=scroller.clientHeight+'px';scroller.scrollTop=s.keepTop;scroller.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{app.style.minHeight=''},450)}
+}
+function settle(done,speed=0){
+ const s=slide,end=done?-s.dir*s.width:0,ms=Math.round(Math.min(280,Math.max(150,Math.abs(end-s.x)/Math.max(speed,1.3))));
+ if(done)document.querySelectorAll('.bottom button').forEach(b=>b.setAttribute('aria-current',s.to===b.dataset.nav?'page':'false'));
+ void s.el.offsetWidth;
+ app.style.setProperty('--ms',ms+'ms');s.el.style.setProperty('--ms',ms+'ms');app.classList.add('settling');s.el.classList.add('settling');
+ place(end);s.done=done;s.timer=setTimeout(()=>closeSlide(done),ms+20);
+}
+function finishSlide(){if(slide?.timer)closeSlide(slide.done)}
+// Bottom-bar taps use the same movement as a swipe.
+function slideTo(p){finishSlide();resetSlide();if(p===page||!canSlide()||inSession()){goto(p);return}openSlide(p);settle(true)}
+function swipeStart(e,width){finishSlide();resetSlide();const t=e.touches[0];swipe=e.touches.length===1&&!inSession()&&!(globalThis.visualViewport?.scale>1.01)&&t.clientX>EDGE&&t.clientX<width-EDGE&&!e.target?.closest?.('input,select,textarea,video,iframe')?{x:t.clientX,y:t.clientY,width,moves:[[t.clientX,Date.now()]]}:null}
+function swipeMove(e){
+ const s=swipe,t=e.touches[0];if(!s||!t)return;
+ if(e.touches.length>1){swipeCancel();return}
+ let dx=t.clientX-s.x;const dy=t.clientY-s.y;
+ if(!s.on){
+  if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+  if(Math.abs(dx)<1.3*Math.abs(dy)){swipe=null;return}
+  s.on=true;s.from=dx>0?8:-8;
+ }
+ if(e.cancelable)e.preventDefault();
+ s.moves.push([t.clientX,Date.now()]);if(s.moves.length>6)s.moves.shift();
+ dx-=s.from;
+ const to=PAGES[PAGES.indexOf(page)+(dx<0?1:-1)];s.to=to;
+ if(!canSlide())return;
+ if(slide&&slide.to!==to)closeSlide(false);
+ // Nothing further that way: give a little, then spring back.
+ if(!to){app.style.transform='translate3d('+dx*.2+'px,0,0)';return}
+ if(!slide)openSlide(to);place(Math.max(-s.width,Math.min(s.width,dx)));
+}
+function springBack(){if(!app.style?.transform)return;app.style.setProperty('--ms','180ms');app.classList.add('settling');app.style.transform='translate3d(0,0,0)';clearTimeout(spring);spring=setTimeout(resetSlide,200)}
+function swipeCancel(){const s=swipe;swipe=null;if(slide)settle(false);else if(s?.on)springBack()}
+function swipeEnd(e){
+ const s=swipe,t=e.changedTouches[0];if(!s?.on||!t||inSession()||!s.to){swipeCancel();return}
+ swipe=null;const dx=t.clientX-s.x,[x0,t0]=s.moves[0],speed=(t.clientX-x0)/Math.max(1,Date.now()-t0);
+ // A short flick or a drag past a third of the screen changes tab; a drag pulled back does not.
+ const forward=Math.sign(speed)===Math.sign(dx)||Math.abs(speed)<.1,go=forward&&(Math.abs(dx)>s.width/3||(Math.abs(dx)>30&&Math.abs(speed)>.35));
+ if(go&&now()!==shownDay){if(slide)closeSlide(false);newDay();return}
+ if(slide)settle(go,Math.abs(speed));else if(go)goto(s.to);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){finishSlide();resetSlide()}});
+if(scroller?.addEventListener){
+ scroller.addEventListener('touchstart',e=>swipeStart(e,globalThis.innerWidth),{passive:true});
+ scroller.addEventListener('touchmove',swipeMove,{passive:false});
+ scroller.addEventListener('touchend',swipeEnd,{passive:true});scroller.addEventListener('touchcancel',swipeCancel,{passive:true});
+}
 // Rest is measured against the clock: phones pause timers while locked or in the background.
 function restLeft(){return Math.max(0,Math.ceil((restEnds-Date.now())/1000))}
 function tick(){remaining=restLeft();const el=document.getElementById('countdown');if(el)el.textContent=timeFormat(remaining);if(remaining===0){clearTimer();if(screen==='workout')render()}}
@@ -143,7 +205,7 @@ function logSet(){if(!session||!current()||remaining>0||!Number.isInteger(sessio
 }
 document.addEventListener('change',e=>{if(screen==='check'&&e.target.type==='radio'){check[e.target.name]=e.target.value;if(e.target.name==='red'&&e.target.value==='yes'){if(!confirmUrgent()){delete check.red;render();return}showHold(true,'urgent-symptoms');return}render();document.querySelector?.('input[name="'+e.target.name+'"][value="'+e.target.value+'"]')?.focus()}});
 document.addEventListener('input',e=>{if(screen==='workout'&&session){if(e.target.id==='weight')session.weight=e.target.value;if(e.target.id==='reps')session.reps=e.target.value;let log=document.querySelector('[data-action="log"]');if(log)log.disabled=remaining>0||session.pain===null||session.pain>PAIN_CEILING||session.weight===''}});
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled||newDay())return;if(b.dataset.nav){goto(b.dataset.nav);return}if(b.dataset.date&&dates.includes(b.dataset.date)){goto('today',b.dataset.date);return}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;finishSlide();if(newDay())return;if(b.dataset.nav){slideTo(b.dataset.nav);return}if(b.dataset.date&&dates.includes(b.dataset.date)){goto('today',b.dataset.date);return}
  const a=b.dataset.action;if(b.dataset.score==='pain'&&screen==='check'){check.pain=Number(b.dataset.value);render();document.querySelector?.('[data-score="pain"][data-value="'+b.dataset.value+'"]')?.focus();return}
  if(b.dataset.score==='setpain'&&screen==='workout'&&session){session.pain=Number(b.dataset.value);records[selected].stopPain=session.pain>PAIN_CEILING?session.pain:null;render();if(session.pain>PAIN_CEILING){document.querySelector?.('[data-action="stop"]')?.focus()}else{document.querySelector?.('[data-score="setpain"][data-value="'+b.dataset.value+'"]')?.focus()}return}
  if(a==='check'&&current()&&isAssigned(selected)&&!blocked(selected)&&!record(selected)){check={};checkStep=0;screen='check';render();toTop()}

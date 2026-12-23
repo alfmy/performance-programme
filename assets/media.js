@@ -22,7 +22,7 @@
   }
   function art(variant,base=''){
     const a=variant==='seated'?'seated':'standing';
-    return '<div class="exercise-still '+a+'" role="img" aria-label="Illustrative exercise setup; not a movement demonstration"><img src="'+esc(base)+'assets/npc.png" alt=""></div>';
+    return '<div class="exercise-still '+a+'" role="img" aria-label="Illustrative exercise setup; not a movement demonstration"><img src="'+esc(base)+'assets/npc.webp" alt=""></div>';
   }
   function render(v,fallback,{preview=false,base=''}={}){
     if(!validate(v,preview))return fallback;

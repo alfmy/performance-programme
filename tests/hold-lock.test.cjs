@@ -13,7 +13,7 @@ function phone(){
   const box={Programme:{...p,dateNow:()=>today,holdBefore:(d,r)=>p.holdBefore(d,r,released||[])},ExerciseMedia:media,
    localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v}},
    document:{getElementById:id=>id==='app'?root:id==='headerDate'?header:null,querySelectorAll:()=>[],addEventListener:(t,f)=>{on[t]=f}},
-   Sync:{save:(d,r)=>{r.id=r.id||d+'-'+(box.tag||'a')}},window:{scrollTo(){}},console,setInterval,clearInterval,confirm:()=>true};
+   Sync:{save:(d,r)=>{r.id=r.id||d+'-'+(box.tag||'a')}},window:{scrollTo(){}},console,setTimeout,clearTimeout,setInterval,clearInterval,confirm:()=>true};
   vm.createContext(box);vm.runInContext(src,box);
   const click=data=>on.click({target:{closest:()=>({dataset:data})}});
   return {root,run:e=>vm.runInContext(e,box),click,change:t=>on.change({target:t})};
@@ -58,9 +58,9 @@ test('past ordinary stops read "Stopped early"; urgent ones still ask for contac
 });
 test('swiping moves one tab, ignores edges, scrolling and check-ins',()=>{
  const a=phone()('2026-12-24');
- const go=(x1,x2,y2=300)=>{a.run(`swipeStart({touches:[{clientX:${x1},clientY:300}]},390);swipeEnd({changedTouches:[{clientX:${x2},clientY:${y2}}]})`);return a.run('page')};
+ const go=(x1,x2,y2=300)=>{a.run(`swipeStart({touches:[{clientX:${x1},clientY:300}]},390);swipeMove({touches:[{clientX:${x2},clientY:${y2}}]});swipeEnd({changedTouches:[{clientX:${x2},clientY:${y2}}]})`);return a.run('page')};
  assert.equal(go(100,300),'today');assert.equal(go(300,100),'calendar');assert.equal(go(300,100),'progress');assert.equal(go(300,100),'progress');
- assert.equal(go(100,300),'calendar');assert.equal(go(10,300),'calendar');assert.equal(go(100,140),'calendar');assert.equal(go(100,200,500),'calendar');
+ assert.equal(go(100,300),'calendar');assert.equal(go(10,300),'calendar');assert.equal(go(100,118),'calendar');assert.equal(go(100,200,500),'calendar');
  assert.equal(go(100,300),'today');a.click({action:'check'});assert.equal(go(300,100),'today');assert.equal(a.run('screen'),'check');
 });
 test('a corrected mis-tap does not lock',()=>{

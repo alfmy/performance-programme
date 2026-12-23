@@ -16,7 +16,7 @@ await event('activate');assert.equal(claims,1);assert(cachesMap.has('unrelated')
 online=false;
 assert.equal(await event('fetch',{request:{method:'GET',mode:'navigate',url:scope}}),'cached /index.html');
 assert.equal(await event('fetch',{request:{method:'GET',mode:'navigate',url:scope+'?q=not-cached'}}),'cached /index.html');
-for(const path of ['assets/player.js','assets/programme.js','assets/media.js','assets/media.css','assets/offline.js','assets/player.css','assets/performance.css','assets/npc.png','manifest.json'])assert.equal(await event('fetch',{request:{method:'GET',mode:'cors',url:scope+path}}),'cached /'+path);
+for(const path of ['assets/player.js','assets/programme.js','assets/media.js','assets/media.css','assets/offline.js','assets/player.css','assets/performance.css','assets/npc.webp','manifest.json'])assert.equal(await event('fetch',{request:{method:'GET',mode:'cors',url:scope+path}}),'cached /'+path);
 assert.equal(networkCalls,0);
 assert.equal(event('fetch',{request:{method:'POST',url:scope+'symptoms'}}),undefined);
 assert.equal(event('fetch',{request:{method:'GET',url:scope+'symptoms?pain=5'}}),undefined);

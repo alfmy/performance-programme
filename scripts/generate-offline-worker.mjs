@@ -13,7 +13,7 @@ if(fileSizes.some(n=>n>8*1024*1024)||fileSizes.reduce((a,b)=>a+b,0)>24*1024*1024
  throw new Error('Offline video exceeds the per-file or total cache budget');
 const paths=[
  'assets/apple-touch-icon.png','assets/icon-192.png','assets/icon-512.png',
- 'assets/icon-maskable-512.png','assets/npc.png','assets/offline.js',
+ 'assets/icon-maskable-512.png','assets/npc.webp','assets/offline.js',
  'assets/performance.css','assets/player.css','assets/player.js',
  'assets/programme.js','assets/config.js','assets/sync.js','assets/media.js','assets/media.css','index.html','manifest.json',...mediaPaths
 ].sort();
