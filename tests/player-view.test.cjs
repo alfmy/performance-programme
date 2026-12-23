@@ -94,7 +94,7 @@ test('insertional stage 2 and agreed safety rules are visible before loading',()
  assert.match(day.root.innerHTML,/Pain 5\/10 at most/);
  assert.match(day.root.innerHTML,/Flat floor/);
  assert.match(day.root.innerHTML,/No heel drops or calf stretching/);
- assert.match(day.root.innerHTML,/Stop and message Performance on WhatsApp/);
+ assert.match(day.root.innerHTML,/Stop and message Alfie on WhatsApp/);
  day.run("goto('today','2026-12-28')");
  assert.match(day.root.innerHTML,/Staff need to clear you first/);
  day.run("goto('today')");
@@ -192,11 +192,11 @@ test('the bottom bar gives way only during a check-in or session, which can alwa
  day.run("goto('calendar')");
  assert.equal(day.run('inSession()'),false);
 });
-test('every instruction to make contact says to message Performance on WhatsApp',()=>{
+test('every instruction to make contact says to message Alfie on WhatsApp',()=>{
  for(const f of ['player','sync'])assert.doesNotMatch(fs.readFileSync(require.resolve('../assets/'+f+'.js'),'utf8'),/(contact|ask|tell|message) (staff|your practitioner|a member)/i);
  const day=app('2026-12-24');
  day.run("showHold(false,'manual-stop')");
- assert.match(day.root.innerHTML,/Message Performance on WhatsApp/);
+ assert.match(day.root.innerHTML,/Message Alfie on WhatsApp/);
 });
 test('the where-answers-go note shows on Today only',()=>{
  const day=app('2026-12-23');

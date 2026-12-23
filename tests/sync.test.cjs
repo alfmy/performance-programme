@@ -27,7 +27,7 @@ test('a failed save keeps waiting and a wrong code says so; neither is called sa
  const down=phone({},()=>{throw Error('offline')});down.save(done());await settle();
  assert.equal(down.status(),'Waiting to send to staff');
  const wrong=phone({},()=>({error:'bad-key'}));wrong.save(done());await settle();
- assert.equal(wrong.status(),'Code not accepted: message Performance');
+ assert.equal(wrong.status(),'Code not accepted: message Alfie');
  assert.equal(wrong.els.saveForm.hidden,false);
 });
 test('another link does not inherit the saved status',async()=>{
