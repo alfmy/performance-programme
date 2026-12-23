@@ -161,3 +161,10 @@ test('once cleared, 28 December starts like any other session',()=>{
  assert.match(root.innerHTML,/Start check-in/);
  assert.doesNotMatch(root.innerHTML,/clear you first/);
 });
+test('the bottom bar sits outside the only scrolling area',()=>{
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ const css=fs.readFileSync(require.resolve('../assets/player.css'),'utf8');
+ assert.match(html,/<div id="scroller">[\s\S]*<main id="app"[\s\S]*<\/main>\s*<\/div><\/div>\s*<nav class="bottom"/);
+ assert.match(css,/html\.pl body\{position:fixed;inset:0/);
+ assert.doesNotMatch(src,/window\.scrollTo/);
+});
