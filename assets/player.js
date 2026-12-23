@@ -6,9 +6,11 @@ function homeCard(d){return home[d]?card('<h3>Team home session</h3>'+home[d].ma
 const escape=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 let page='today',selected=dateNow(),check={},session=null,screen='day',checkStep=0,timer=null,remaining=0,restEnds=0,records={};
 const app=document.getElementById('app');
+// Only this area scrolls; the bottom bar sits outside it.
+function toTop(){const s=document.getElementById('scroller');if(s)s.scrollTop=0}
 function now(){return dateNow()}
 let shownDay=now();
-function newDay(){if(now()===shownDay)return false;shownDay=now();clearTimer();page='today';screen='day';selected=shownDay;check={};render();window.scrollTo(0,0);return true}
+function newDay(){if(now()===shownDay)return false;shownDay=now();clearTimer();page='today';screen='day';selected=shownDay;check={};render();toTop();return true}
 globalThis.canAutoUpdate=()=>screen==='day'&&records[now()]?.status!=='started';
 // The day is kept on this phone, so a finished or stopped session stays closed and an unfinished one resumes.
 function owner(){try{return JSON.parse(globalThis.localStorage.getItem('pp-key'))||''}catch{return ''}}
@@ -18,7 +20,7 @@ function restore(){try{const s=JSON.parse(globalThis.localStorage.getItem('pp-da
 function tickCard(){const r=records[selected],next=dates.find(x=>x>selected&&isAssigned(x));return card('<div class="done-day"><span class="tick" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-18" pathLength="1"/></svg></span><h2>All done for today</h2><p>'+r.sets.length+' sets completed.</p><p class="muted">Tomorrow morning, check your heel. Worse pain or stiffness? Contact staff before further loading.</p>'+(next?'<p class="small">Next session: '+fmt(next,{weekday:'long',day:'numeric',month:'long'})+'</p>':'')+'</div>'+undoButton())}
 function timeFormat(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function clearTimer(){if(timer)clearInterval(timer);timer=null}
-function goto(p,d){clearTimer();page=p;screen='day';if(d)selected=d;else if(p==='today')selected=now();if(p==='today'&&selected===now()&&session?.date===selected&&session.pain>PAIN_CEILING&&record(selected)?.status==='started')screen='workout';render();window.scrollTo(0,0)}
+function goto(p,d){clearTimer();page=p;screen='day';if(d)selected=d;else if(p==='today')selected=now();if(p==='today'&&selected===now()&&session?.date===selected&&session.pain>PAIN_CEILING&&record(selected)?.status==='started')screen='workout';render();toTop()}
 function current(){return selected===now()}
 function record(d){return records[d]||null}
 function summary(d){const r=record(d);return r?.status==='done'?'Completed':r?.status==='held'?'Stopped · contact staff':r?.status==='started'?'In progress':d<now()?'Past session':needsClearance(d)?'Needs staff clearance':d>now()?'Scheduled':'To do'}
@@ -67,7 +69,7 @@ function checkView(){
  const input=key==='pain'?'<fieldset><legend>'+label+'</legend>'+numberOptions('pain',check.pain)+'</fieldset>':radio(key,label,options,check[key]);
  return card(progress+input+'<button class="primary" data-action="check-submit" '+(answered?'':'disabled')+'>'+(checkStep===q.length-1?'Continue to session':'Next')+'</button><button class="subtle-link check-back" data-action="'+(checkStep?'check-prev':'back')+'">'+(checkStep?'Previous question':'Cancel')+'</button><p class="small check-note">Not medical clearance. '+(globalThis.SAVE_URL?'Answers go to your staff.':'Answers are not saved or sent.')+'</p>');
 }
-function showHold(urgent=false,reason='manual-stop'){clearTimer();records[selected]={...(records[selected]||{}),status:'held',urgent,reason,check:{...(screen==='workout'?records[selected]?.check:check)},stopPain:screen==='workout'?session?.pain??null:null};screen=urgent?'urgent':'held';render();window.scrollTo(0,0)}
+function showHold(urgent=false,reason='manual-stop'){clearTimer();records[selected]={...(records[selected]||{}),status:'held',urgent,reason,check:{...(screen==='workout'?records[selected]?.check:check)},stopPain:screen==='workout'?session?.pain??null:null};screen=urgent?'urgent':'held';render();toTop()}
 function holdReason(reason){return ({
  'urgent-symptoms':'Your answers indicate sudden severe pain, a pop or new loss of push-off strength.',
  'pain-ceiling':'Your reported pain exceeds your agreed '+PAIN_CEILING+'/10 limit.',
@@ -77,7 +79,7 @@ function holdReason(reason){return ({
  'manual-stop':'You have stopped this session.'
  })[reason]||'Your reported symptoms are outside the agreed response or uncertain.'}
 function holdView(urgent){return card('<h2>'+(urgent?'Stop and seek prompt assessment':'Pause your Achilles programme')+'</h2><div class="stop"><b>'+(urgent?'Do not continue loading':'Contact your practitioner')+'</b><p>'+(urgent?'New sudden severe pain, a pop or loss of push-off strength needs prompt medical assessment.':holdReason(record(selected)?.reason)+' Ask staff before loading. Do not switch to another session yourself.')+'</p></div><p class="small">The app has not notified staff. Contact them directly.</p><button class="secondary" data-nav="today">Back to today</button>')}
-function startSession(){if(needsClearance(selected))return;let all=idsFor(selected);session={date:selected,ids:all,step:0,sets:[],weight:'',reps:String(exercises[all[0]].reps),pain:null};clearTimer();restEnds=0;remaining=0;records[selected]={status:'started',sets:[],check:{...check}};screen='workout';render();window.scrollTo(0,0)}
+function startSession(){if(needsClearance(selected))return;let all=idsFor(selected);session={date:selected,ids:all,step:0,sets:[],weight:'',reps:String(exercises[all[0]].reps),pain:null};clearTimer();restEnds=0;remaining=0;records[selected]={status:'started',sets:[],check:{...check}};screen='workout';render();toTop()}
 // Shows what was used in the last completed session. It never suggests a heavier one.
 function lastUsed(id){const d=Object.keys(records).filter(d=>d<selected&&records[d].status==='done'&&records[d].sets?.some(s=>s.id===id)).sort().pop();if(!d)return '';return '<p class="small">Last time ('+fmt(d,{day:'numeric',month:'short'})+'): '+escape([...new Set(records[d].sets.filter(s=>s.id===id).map(s=>s.weight))].join(', '))+' kg</p>'}
 // One stray tap must not end the day. Pain over the ceiling stops without asking.
@@ -106,19 +108,19 @@ function runTimer(){clearTimer();remaining=restLeft();if(remaining>0)timer=setIn
 function startRest(seconds){restEnds=Date.now()+seconds*1000;runTimer()}
 function logSet(){if(!session||!current()||remaining>0||!Number.isInteger(session.pain)||session.pain>PAIN_CEILING)return;const id=session.ids[session.step],x=exercises[id],kg=Number(session.weight),reps=Number(session.reps);if(session.weight===''||session.reps===''||!Number.isFinite(kg)||kg<0||kg>500||!Number.isInteger(reps)||reps<1||reps>x.reps){alert('Enter the actual weight and repetitions completed.');return}
  session.sets.push({id,weight:kg,reps,pain:session.pain});records[selected].sets=[...session.sets];session.pain=null;
- if(session.sets.filter(s=>s.id===id).length===x.sets){if(session.step+1===session.ids.length){records[selected].status='done';screen='complete';remaining=0;render();window.scrollTo(0,0);return}session.step++;session.weight='';session.reps=String(exercises[session.ids[session.step]].reps)}
+ if(session.sets.filter(s=>s.id===id).length===x.sets){if(session.step+1===session.ids.length){records[selected].status='done';screen='complete';remaining=0;render();toTop();return}session.step++;session.weight='';session.reps=String(exercises[session.ids[session.step]].reps)}
  else session.reps=String(x.reps);
- startRest(x.rest);render();window.scrollTo(0,0)
+ startRest(x.rest);render();toTop()
 }
 document.addEventListener('change',e=>{if(screen==='check'&&e.target.type==='radio'){check[e.target.name]=e.target.value;if(e.target.name==='red'&&e.target.value==='yes'){showHold(true,'urgent-symptoms');return}render();document.querySelector?.('input[name="'+e.target.name+'"][value="'+e.target.value+'"]')?.focus()}});
 document.addEventListener('input',e=>{if(screen==='workout'&&session){if(e.target.id==='weight')session.weight=e.target.value;if(e.target.id==='reps')session.reps=e.target.value;let log=document.querySelector('[data-action="log"]');if(log)log.disabled=remaining>0||session.pain===null||session.pain>PAIN_CEILING||session.weight===''}});
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled||newDay())return;if(b.dataset.nav){goto(b.dataset.nav);return}if(b.dataset.date&&dates.includes(b.dataset.date)){goto('today',b.dataset.date);return}
  const a=b.dataset.action;if(b.dataset.score==='pain'&&screen==='check'){check.pain=Number(b.dataset.value);render();document.querySelector?.('[data-score="pain"][data-value="'+b.dataset.value+'"]')?.focus();return}
  if(b.dataset.score==='setpain'&&screen==='workout'&&session){session.pain=Number(b.dataset.value);records[selected].stopPain=session.pain>PAIN_CEILING?session.pain:null;render();if(session.pain>PAIN_CEILING){document.querySelector?.('[data-action="stop"]')?.focus()}else{document.querySelector?.('[data-score="setpain"][data-value="'+b.dataset.value+'"]')?.focus()}return}
- if(a==='check'&&current()&&isAssigned(selected)&&!needsClearance(selected)&&!record(selected)){check={};checkStep=0;screen='check';render();window.scrollTo(0,0)}
+ if(a==='check'&&current()&&isAssigned(selected)&&!needsClearance(selected)&&!record(selected)){check={};checkStep=0;screen='check';render();toTop()}
  else if(a==='back'){screen='day';render()}
- else if(a==='check-prev'&&screen==='check'&&checkStep>0){checkStep--;render();app.focus?.({preventScroll:true});window.scrollTo(0,0)}
- else if(a==='check-submit'&&current()&&screen==='check'){const q=questions(),key=q[checkStep][0];if(key==='pain'?!Number.isInteger(check.pain):!check[key])return;if(key==='pain'&&check.red==='no'&&check.pain>PAIN_CEILING){showHold(false,'pain-ceiling');return}if(checkStep<q.length-1){checkStep++;render();app.focus?.({preventScroll:true});window.scrollTo(0,0);return}check.change=symptomChange(check);const result=assess(selected,check);if(result.decision==='urgent')showHold(true,result.reason);else if(result.decision==='hold')showHold(false,result.reason);else if(result.decision==='go')startSession()}
+ else if(a==='check-prev'&&screen==='check'&&checkStep>0){checkStep--;render();app.focus?.({preventScroll:true});toTop()}
+ else if(a==='check-submit'&&current()&&screen==='check'){const q=questions(),key=q[checkStep][0];if(key==='pain'?!Number.isInteger(check.pain):!check[key])return;if(key==='pain'&&check.red==='no'&&check.pain>PAIN_CEILING){showHold(false,'pain-ceiling');return}if(checkStep<q.length-1){checkStep++;render();app.focus?.({preventScroll:true});toTop();return}check.change=symptomChange(check);const result=assess(selected,check);if(result.decision==='urgent')showHold(true,result.reason);else if(result.decision==='hold')showHold(false,result.reason);else if(result.decision==='go')startSession()}
  else if(a==='resume'&&current()&&session&&session.date===selected&&record(selected)?.status==='started'){screen='workout';runTimer();render()}
  else if(a==='skip-rest'&&screen==='workout'){clearTimer();restEnds=0;remaining=0;render()}
  else if(a==='log')logSet();else if(a==='undo')undoSet();else if(a==='pain-clear'&&session){session.pain=null;records[selected].stopPain=null;render()}else if(a==='stop'&&confirmStop())showHold(false,session?.pain>PAIN_CEILING?'pain-ceiling':'manual-stop')

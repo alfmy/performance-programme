@@ -90,3 +90,22 @@ legend{padding:0}
 @keyframes tick-draw{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
 @keyframes tick-ring{from{transform:scale(1);opacity:.5}to{transform:scale(1.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){.done-day .tick,.done-day .tick::after,.done-day .tick path{animation:none}}
+
+/* App shell: the page itself never scrolls, so the bottom bar cannot move.
+   The scroll body is always 1px taller than its area, which keeps the bounce inside it on short screens. */
+html.pl{height:100%;overflow:hidden;overscroll-behavior:none}
+html.pl body{position:fixed;inset:0;width:100%;height:auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+#scroller{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.scroll-body{min-height:calc(100% + 1px)}
+#scroller main{padding-bottom:24px}
+#app:focus{outline:none}
+.bottom{position:relative;flex:none}
+/* Touch feel: no text selection or double-tap zoom on controls, and an immediate pressed state. */
+button,summary,.choice{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,summary,.choice,.bottom,.hero{-webkit-user-select:none;user-select:none}
+#saveKey{-webkit-user-select:text;user-select:text}
+.primary,.secondary,.bottom button,.options button,.cell,.day,.choice{transition:transform .12s ease-out,opacity .12s ease-out}
+:is(.primary,.secondary,.bottom button,.options button,.cell):active:not(:disabled){transform:scale(.97)}
+:is(.day,.choice,.how summary):active{opacity:.7}
+@media(prefers-reduced-motion:reduce){.primary,.secondary,.bottom button,.options button,.cell,.day,.choice{transition:none}:is(.primary,.secondary,.bottom button,.options button,.cell):active:not(:disabled){transform:none;opacity:.8}}
+@media print{html.pl,html.pl body,#scroller{position:static;height:auto;overflow:visible}}
